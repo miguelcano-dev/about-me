@@ -244,10 +244,10 @@
   <div class="reach" id="reach">
     <span class="label" data-node="start">Teams and clients</span>
     <button type="button" data-i="0"><b>United States</b><span>Cultivate · Symphonic</span></button>
-    <button type="button" data-i="1"><b>Spain</b><span>EVOFIT · Cambiatuseuros</span></button>
+    <button type="button" data-i="1"><b>Spain</b><span>Seville · Madrid</span></button>
     <button type="button" data-i="2"><b>Netherlands</b><span>freelance clients</span></button>
     <button type="button" data-i="3"><b>Central America</b><span>freelance clients</span></button>
-    <button type="button" data-i="4"><b>Australia</b><span>freelance clients</span></button>
+    <button type="button" data-i="4"><b>Australia</b><span>Melbourne · freelance</span></button>
     <button type="button" data-i="5"><b>Southeast Asia</b><span>worked remotely from here</span></button>
   </div>
   <span class="hint mono">scroll · follow the signal ↓</span>
@@ -280,7 +280,7 @@
 
         <div class="branch" data-branch>
           <span class="label">running in parallel with the main role</span>
-          <article class="job" data-loc="madrid" data-co="Cambiatuseuros" data-node="side">
+          <article class="job" data-loc="spain" data-co="Cambiatuseuros" data-node="side">
             <div class="jtop"><div><div class="when"><span>2025 — 2026</span><span class="par">contract · in parallel</span></div>
             <h3>Senior Full Stack Engineer <span>· Cambiatuseuros</span></h3>
             <p><strong>Cross-border payments and currency exchange between Europe and Venezuela, thousands of transactions a month.</strong></p></div><div class="win"><b>v2.0</b><span>from Vue to React</span></div></div>
@@ -292,7 +292,7 @@
             </ul>
             <ul class="tags"><li>React</li><li>Vue</li><li>Laravel</li><li>Payments</li><li>KYC/AML</li></ul>
           </article>
-          <article class="job" data-loc="madrid" data-co="EVOFIT" data-node="side">
+          <article class="job" data-loc="spain" data-co="EVOFIT" data-node="side">
             <div class="jtop"><div><div class="when"><span>2025</span><span class="par">client project · in parallel</span></div>
             <h3>WhatsApp AI agent <span>· EVOFIT</span></h3>
             <p><strong>An AI agent on WhatsApp for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p></div><div class="win"><b data-count="17" data-suf="">17</b><span>gyms in the chain</span></div></div>
@@ -499,10 +499,10 @@
   // ---- globe: turns to each place I've worked with, one route at a time ----
   const places = [
     { pts: [[40.01, -105.27, "Boulder"], [27.95, -82.46, "Tampa"]] },
-    { pts: [[40.42, -3.7, "Madrid"]] },
+    { pts: [[37.39, -5.98, "Seville", 17], [40.42, -3.7, "Madrid"]] },
     { pts: [[52.37, 4.9, "Amsterdam"]] },
     { pts: [[9.93, -84.08, "Central America"]] },
-    { pts: [[-33.87, 151.21, "Sydney"]] },
+    { pts: [[-37.81, 144.96, "Melbourne", 18]] },
     { pts: [[13.75, 100.5, "Southeast Asia"]], from: true },
   ];
   let focus = 0, locked = false;
@@ -514,7 +514,7 @@
     places.forEach(p => { p.v = p.pts.map(([la, lo]) => vec(la, lo)); const m = slerp(home, p.v[0], 0.58); p.lat = Math.asin(m[1]) / D * 0.8; p.lon = Math.atan2(m[0], m[2]) / D; });
     // stops for the docked globe: one per employer
     const stop = (la, lo, name, label) => { const v = vec(la, lo), m = slerp(home, v, 0.5); return { v: name ? [v] : [], pts: [[la, lo, name]], label, lat: Math.asin(m[1]) / D, lon: Math.atan2(m[0], m[2]) / D }; };
-    const stops = { boulder: stop(40.01, -105.27, "Boulder", "Boulder, CO"), tampa: stop(27.95, -82.46, "Tampa", "Tampa, FL"), madrid: stop(40.42, -3.7, "Madrid", "Spain"), bogota: stop(4.71, -74.07, "", "Bogotá") };
+    const stops = { boulder: stop(40.01, -105.27, "Boulder", "Boulder, CO"), tampa: stop(27.95, -82.46, "Tampa", "Tampa, FL"), spain: stop(39.9, -4, "Spain", "Spain"), bogota: stop(4.71, -74.07, "", "Bogotá") };
     const gslot = $("#gslot"), dslot = $("#dockslot"), exp = $("#experience"), jobs = $$("#experience .job");
     let docked = null, scale = 1, born = 0, started = reduce;
     // the globe rides from the hero slot to the dock as the experience section comes in
@@ -583,12 +583,12 @@
         const [x, y, z] = proj(b, R, cx, cy); if (z <= 0) return;
         ctx.beginPath(); ctx.arc(x, y, (act ? 4 : 2.4) * u, 0, 7);
         if (p.from) { ctx.strokeStyle = `rgba(${sig},${act ? 1 : .5})`; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = act ? `rgb(${sig})` : `rgba(${ink},.7)`; ctx.fill(); }
-        if (act) { ctx.font = font; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9 * u, y - 7 * u);
+        if (act) { ctx.font = font; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9 * u, y + (p.pts[k][3] || -7) * u);
           if (!reduce) { const tt = ((t - since) / 1500) % 1, q = slerp(home, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16, [px, py, pz] = proj(q.map(n => n * lift), R, cx, cy); if (pz > -0.1) { ctx.fillStyle = `rgb(${sig})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(px, py, 3 * u, 0, 7); ctx.fill(); ctx.shadowBlur = 0; } } }
       });
       if (started) { places.forEach((p, i) => one(p, !docked && i === focus)); if (docked) one(docked, true); }
       const [hx, hy, hz] = proj(home, R, cx, cy);
-      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(hx, hy, (4 + pu * 14) * u, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4 * u, 0, 7); ctx.fill(); ctx.font = font; ctx.fillText(docked ? "Bogotá" : "Bogotá · GMT-5", hx + 10 * u, hy + 16 * u); }
+      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(hx, hy, (4 + pu * 14) * u, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4 * u, 0, 7); ctx.fill(); ctx.font = font; const tag = docked ? "Bogotá" : "Bogotá · GMT-5", tw = ctx.measureText(tag).width; ctx.fillText(tag, Math.min(hx + 10 * u, W - tw - 2), hy + 16 * u); }
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     }
     resize(); setFocus(0); place(); addEventListener("resize", () => { cv.style.cssText = ""; resize(); place(); if (reduce) draw(0); });
