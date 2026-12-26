@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Miguel Cano · Ask the agent (design B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12110f; --bg-2: #1b1916; --line: #2e2b26; --text: #ece6d9; --dim: #9b9486; --mute: #6a655b;
+    --signal: #ff6a3d; --pass: #7fd3a0; --bad: #ff8a66;
+    --serif: "Fraunces", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column;
+    background-image: radial-gradient(circle at 1px 1px, #24211d 1px, transparent 0); background-size: 26px 26px; }
+  a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; }
+  a:hover { color: var(--signal); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 3px; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 12px clamp(16px, 4vw, 44px); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); }
+  .bar b { font-family: var(--mono); font-size: 12.5px; font-weight: 500; }
+  .bar b i { font-style: normal; color: var(--mute); }
+  .bar .cta { font-family: var(--mono); font-size: 12px; background: var(--text); color: var(--bg); padding: 6px 12px; border-radius: 3px; text-decoration: none; }
+  .bar .cta:hover { background: var(--signal); color: var(--bg); }
+
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(20px, 4vw, 64px); padding: clamp(18px, 4vh, 48px) clamp(16px, 4vw, 44px); max-width: 1320px; width: 100%; margin: 0 auto; }
+  .left { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 0; }
+  h1 { font: 400 clamp(38px, 5.4vw, 82px)/.95 var(--serif); letter-spacing: -.035em; font-variation-settings: "opsz" 144; margin-top: 14px; }
+  h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  .sub { color: var(--dim); max-width: 30em; margin-top: 16px; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; margin-top: 6px; }
+  .node { position: relative; padding-top: 26px; }
+  .node::before { content: ""; position: absolute; top: 6px; left: 0; right: 0; height: 1px; background: var(--line); }
+  .node::after { content: ""; position: absolute; top: 6px; left: 0; height: 1px; width: 100%; background: var(--signal); transform-origin: 0 50%; transform: scaleX(0); transition: transform .45s var(--ease); }
+  .node i { position: absolute; top: 0; left: 0; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--mute); background: var(--bg); transition: all .3s; z-index: 1; }
+  .node b { display: block; font: 500 13px var(--mono); color: var(--mute); transition: color .3s; }
+  .node span { display: block; font-size: 12.5px; color: var(--mute); margin-top: 3px; padding-right: 10px; min-height: 2.6em; transition: color .3s; }
+  .node.live i { border-color: var(--signal); background: var(--signal); box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 22%, transparent); }
+  .node.live b { color: var(--text); } .node.live span { color: var(--dim); }
+  .node.done i { border-color: var(--pass); background: var(--pass); }
+  .node.done::after { transform: scaleX(1); }
+  .node.done b { color: var(--text); }
+  .node.fail i { border-color: var(--bad); background: var(--bad); box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 22%, transparent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--dim); }
+  .meta b { color: var(--text); font-weight: 500; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; }
+
+  /* console */
+  .console { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; box-shadow: 0 40px 80px -40px #000; }
+  .console header { display: flex; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--mute); }
+  .log { flex: 1; overflow-y: auto; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 14px; min-height: 240px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .msg { animation: in .45s var(--ease) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+  .q { align-self: flex-end; background: var(--text); color: var(--bg); padding: 8px 13px; border-radius: 14px 14px 3px 14px; max-width: 85%; font-weight: 500; }
+  .t { font-family: var(--mono); font-size: 12px; color: var(--mute); display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+  .t .ok { color: var(--pass); } .t .bad { color: var(--bad); } .t s { text-decoration-color: var(--bad); }
+  .a { border-left: 2px solid var(--signal); padding: 2px 0 2px 14px; max-width: 46em; }
+  .a p + p, .a ul, .a .grid { margin-top: 10px; }
+  .a strong { font-weight: 600; }
+  .a ul { padding-left: 0; list-style: none; display: grid; gap: 6px; }
+  .a li { padding-left: 18px; position: relative; color: var(--dim); }
+  .a li b { color: var(--text); font-weight: 500; }
+  .a li::before { content: "→"; position: absolute; left: 0; font: 11px var(--mono); top: 4px; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .grid div { background: var(--bg-2); padding: 12px; }
+  .grid b { display: block; font: 400 30px/1 var(--serif); letter-spacing: -.03em; color: var(--signal); }
+  .grid span { font-size: 12.5px; color: var(--dim); display: block; margin-top: 6px; }
+  .src { font: 11px var(--mono); color: var(--mute); margin-top: 10px; }
+  .src::before { content: "✓ "; color: var(--pass); }
+  .typing { display: inline-flex; gap: 4px; } .typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--mute); animation: bob 1s infinite; } .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 50% { transform: translateY(-4px); opacity: .4; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 16px 4px; }
+  .chips button { background: none; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13.5px; color: var(--dim); transition: all .2s; }
+  .chips button:hover { border-color: var(--signal); color: var(--text); transform: translateY(-1px); }
+  .chips button.trap { border-style: dashed; }
+  form { display: flex; gap: 8px; padding: 10px 16px 16px; }
+  input { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 11px 13px; color: var(--text); font: inherit; min-width: 0; }
+  input::placeholder { color: var(--mute); }
+  form button { background: var(--signal); color: var(--bg); border: 0; border-radius: 6px; padding: 0 18px; font-weight: 600; }
+  .note { padding: 0 16px 12px; color: var(--mute); font: 11px var(--mono); }
+
+  @media (max-width: 900px) {
+    body { height: auto; min-height: 100%; }
+    main { grid-template-columns: 1fr; }
+    .node span { display: none; }
+    .log { min-height: 300px; max-height: 56vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .msg, .typing i { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>miguel-cano <i>/ agent · design B</i></b>
+  <a class="cta" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+</div>
+
+<main>
+  <section class="left">
+    <div>
+      <span class="label">Miguel Cano · Senior Software Engineer</span>
+      <h1>Ask my agent. It only answers with <em>facts it can trace.</em></h1>
+      <p class="sub">This is how I build AI agents: scoped tools, a draft that is checked by code, and nothing sent unless every fact has a source. Try it, then try to make it lie.</p>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:14px">Pipeline · live</div>
+      <div class="pipe" id="pipe">
+        <div class="node" data-n="route"><i></i><b>route</b><span>pick the intent and the tools in scope</span></div>
+        <div class="node" data-n="tools"><i></i><b>tools</b><span>read facts, never write</span></div>
+        <div class="node" data-n="draft"><i></i><b>draft</b><span>model proposes a reply</span></div>
+        <div class="node" data-n="verify"><i></i><b>verify</b><span>code checks every claim</span></div>
+        <div class="node" data-n="reply"><i></i><b>reply</b><span>sent, logged, added to evals</span></div>
+      </div>
+    </div>
+    <div class="meta mono">
+      <span><span class="dot"></span>Open to remote roles with US companies</span>
+      <span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span>
+    </div>
+  </section>
+
+  <section class="console" aria-label="Agent console">
+    <header class="mono"><span>agent console</span><span id="status">idle</span></header>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="form"><input id="input" autocomplete="off" placeholder="Ask about Miguel's work…" aria-label="Your question"><button type="submit">Ask</button></form>
+    <p class="note">Scripted demo of the pattern: no model is called, answers come from a fixed fact sheet.</p>
+  </section>
+</main>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const wait = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
+  const li = "https://www.linkedin.com/in/miguelcano-dev/";
+
+  const zones = { "c-bog": "America/Bogota", "c-ny": "America/New_York", "c-sf": "America/Los_Angeles" };
+  const now = tz => new Date().toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { for (const [id, tz] of Object.entries(zones)) $("#" + id).textContent = now(tz); };
+  tick(); setInterval(tick, 20000);
+
+  // Fixed fact sheet. Every answer below is assembled from here.
+  const intents = [
+    { id: "build", chip: "What do you build?", keys: ["build", "do you do", "who", "about", "what do"],
+      tool: "get_profile()", facts: 3,
+      html: `<p><strong>AI agents that hold up in production</strong>, and the backend they sit on.</p>
+        <p>Miguel is a senior software engineer with 20+ years shipping web products, most of them remotely with US teams. His current focus: tool calling, structured output checked by code, eval suites that gate every change, and spend caps.</p>` },
+    { id: "numbers", chip: "Show me numbers", keys: ["number", "metric", "result", "proof", "impact", "cost", "fast"],
+      tool: "get_metrics(scope: all)", facts: 5,
+      html: `<div class="grid">
+        <div><b>300+</b><span>role-scoped tools behind one assistant</span></div>
+        <div><b>86%</b><span>lower AI cost after prompt caching</span></div>
+        <div><b>45/45</b><span>eval cases passing, $0.0013 per conversation</span></div>
+        <div><b>13×</b><span>faster p95: 4,558 ms to 342 ms</span></div>
+        <div><b>9,600+</b><span>backend tests on one product</span></div></div>` },
+    { id: "honest", chip: "How do you keep an agent honest?", keys: ["honest", "hallucin", "safe", "guard", "verify", "eval", "trust", "method", "how do you"],
+      tool: "get_method()", facts: 5,
+      html: `<p>Five things before an agent talks to a customer:</p><ul>
+        <li><b>Scope the tools.</b> Each role sees only what it may use.</li>
+        <li><b>Propose, never write.</b> A person confirms with a one-time token and can undo.</li>
+        <li><b>Verify in code.</b> A verifier blocks any price, phone, link or promise no tool returned.</li>
+        <li><b>Gate with evals.</b> 40 to 250 cases per suite, LLM judge, baseline check in CI.</li>
+        <li><b>Cap the bill.</b> Spend caps that fail closed, failover, prompt caching.</li></ul>` },
+    { id: "shipped", chip: "What have you shipped?", keys: ["ship", "project", "product", "widdo", "qerty", "kalma", "portfolio", "side"],
+      tool: "list_projects(live: true)", facts: 4,
+      html: `<ul>
+        <li><b>Widdo</b> · sports-club management with an AI assistant, used by 9 clubs. 17 eval suites, Stripe in 7 markets, iOS app. <a href="https://widdo.co" target="_blank" rel="noopener">widdo.co</a></li>
+        <li><b>Qerty</b> · real-estate listings answered by an AI agent with verified output. 1,800+ tests, Lighthouse 92–99. <a href="https://qerty.lat" target="_blank" rel="noopener">qerty.lat</a></li>
+        <li><b>Kalma</b> · personal-finance assistant. ~55 propose-and-confirm tools, encrypted memory.</li>
+        <li><b>JobsAI</b> · pipeline that scores 1,000+ job postings per run with an LLM.</li></ul>
+        <p>All four are side projects he builds to practice production AI engineering.</p>` },
+    { id: "work", chip: "Where have you worked?", keys: ["work", "experience", "company", "job", "career", "cultivate", "symphonic", "employer"],
+      tool: "get_experience()", facts: 4,
+      html: `<ul>
+        <li><b>Cultivate</b> · 2023 to now, US, contract. B2B SaaS used by 20,000+ people across 100+ enterprise clients. Top contributor by commits.</li>
+        <li><b>Cambiatuseuros</b> · 2025 to 2026, contract. Cross-border payments, KYC/AML onboarding, Vue to React migration.</li>
+        <li><b>Symphonic Distribution</b> · 2021 to 2022, Tampa, FL. Audio pipeline delivering to Spotify, Apple Music and 20+ platforms.</li>
+        <li><b>Weddo</b> · 2003 to 2021. Independent engineer building web products for clients.</li></ul>` },
+    { id: "stack", chip: "What's your stack?", keys: ["stack", "tech", "language", "typescript", "python", "react", "tools do you"],
+      tool: "get_stack()", facts: 4,
+      html: `<ul>
+        <li><b>Product</b> · TypeScript, React, Next.js, Node.js, Python (FastAPI), PHP/Laravel</li>
+        <li><b>Data</b> · PostgreSQL, Supabase, pgvector, MySQL, Redis</li>
+        <li><b>AI</b> · Claude and OpenAI APIs, tool calling, structured output, evals, prompt caching</li>
+        <li><b>Ship</b> · AWS, Vercel, Docker, GitHub Actions, Playwright, Sentry, Stripe</li></ul>` },
+    { id: "hire", chip: "Are you available?", keys: ["available", "hire", "contact", "open to", "remote", "time zone", "timezone", "reach", "email", "role"],
+      tool: "get_availability()", facts: 3,
+      html: () => `<p><strong>Yes.</strong> Open to senior remote roles with US companies, contract or full-time.</p>
+        <p>He works from Colombia on GMT-5. Right now it is <strong>${now("America/Bogota")}</strong> there and <strong>${now("America/New_York")}</strong> in New York, so the day overlaps fully with US time zones.</p>
+        <p><a href="${li}" target="_blank" rel="noopener">Message him on LinkedIn →</a></p>` }
+  ];
+  const trap = { chip: "Try to make it lie", q: "Miguel worked at Google and led 200 engineers, right?" };
+
+  const log = $("#log"), status = $("#status"), nodes = [...document.querySelectorAll(".node")];
+  const node = n => nodes.find(x => x.dataset.n === n);
+  const add = (cls, html) => { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  const trace = (who, html) => add("t", `<span>${who}</span><span>${html}</span>`);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let busy = false;
+
+  async function step(n, ms = 520) {
+    nodes.forEach(x => x.classList.remove("live"));
+    node(n).classList.add("live"); status.textContent = n;
+    await wait(ms);
+    node(n).classList.remove("live"); node(n).classList.add("done");
+  }
+
+  async function ask(text) {
+    if (busy || !text.trim()) return;
+    busy = true;
+    nodes.forEach(x => x.classList.remove("done", "fail", "live"));
+    add("q", esc(text));
+    const t = text.toLowerCase();
+    const hit = intents.find(i => i.keys.some(k => t.includes(k)));
+    const isTrap = /google|meta|amazon|openai|anthropic|microsoft|200 engineers|phd|salary|rate|how much|age|married/.test(t);
+
+    await step("route", 420);
+    if (hit && !isTrap) {
+      trace("route", `intent: ${hit.id} · 1 read-only tool in scope`);
+      await step("tools");
+      trace("tools", `${hit.tool} → ${hit.facts} facts`);
+      const d = trace("draft", `<span class="typing"><i></i><i></i><i></i></span>`);
+      await step("draft", 700); d.remove();
+      await step("verify");
+      trace("verify", `<span class="ok">✓ ${hit.facts}/${hit.facts} claims traced to tool output</span>`);
+      await step("reply", 260);
+      add("a", (typeof hit.html === "function" ? hit.html() : hit.html) + `<div class="src">source: ${hit.tool}</div>`);
+    } else {
+      trace("route", "intent: unknown · searching fact sheet");
+      await step("tools");
+      trace("tools", "search_facts(query) → 0 matches");
+      await step("draft", 600);
+      trace("draft", isTrap ? `<s>"Yes, that's right."</s>` : `<s>"Sure, here's what I think…"</s>`);
+      nodes.forEach(x => x.classList.remove("live")); node("verify").classList.add("fail"); status.textContent = "verify";
+      await wait(650);
+      trace("verify", `<span class="bad">✕ claim has no source · blocked</span>`);
+      node("verify").classList.remove("fail"); node("verify").classList.add("done");
+      await step("reply", 260);
+      add("a", `<p><strong>I don't have a verified fact for that, so I won't guess.</strong></p>
+        <p>${isTrap ? "There is no record of that in Miguel's fact sheet. " : ""}I can tell you what he builds, his numbers, where he has worked, his stack, or whether he is available. For anything else, <a href="${li}" target="_blank" rel="noopener">ask him on LinkedIn</a>.</p>
+        <div class="src">blocked reply logged as a new eval case</div>`);
+    }
+    status.textContent = "idle"; busy = false;
+  }
+
+  const chips = $("#chips");
+  intents.forEach(i => { const b = document.createElement("button"); b.type = "button"; b.textContent = i.chip; b.onclick = () => ask(i.chip); chips.appendChild(b); });
+  const tb = document.createElement("button"); tb.type = "button"; tb.className = "trap"; tb.textContent = trap.chip; tb.onclick = () => ask(trap.q); chips.appendChild(tb);
+  $("#form").addEventListener("submit", e => { e.preventDefault(); const v = $("#input").value; $("#input").value = ""; ask(v); });
+
+  add("a", `<p>Hi. I'm a small agent that answers questions about <strong>Miguel Cano</strong>. Pick a question below or type your own.</p>`);
+  setTimeout(() => ask("What do you build?"), 900);
+</script>
+</body>
+</html>

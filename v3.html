@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Miguel Cano · Remote for US teams (design C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1113; --text: #eae6dc; --dim: #9aa0a0; --mute: #5f6869; --line: #232a2c;
+    --signal: #ff6a3d; --pass: #7fd3a0;
+    --serif: "Fraunces", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; }
+  a:hover { color: var(--signal); }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+  .bar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 12px clamp(16px, 4vw, 44px); }
+  .bar b { font-family: var(--mono); font-size: 12.5px; font-weight: 500; } .bar b i { font-style: normal; color: var(--mute); }
+  .bar .cta { font-family: var(--mono); font-size: 12px; background: var(--text); color: var(--bg); padding: 6px 12px; border-radius: 3px; text-decoration: none; }
+  .bar .cta:hover { background: var(--signal); color: var(--bg); }
+
+  .stage { position: fixed; inset: 0; z-index: 0; }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  .hud { position: fixed; left: clamp(16px, 4vw, 44px); bottom: 18px; z-index: 5; color: var(--mute); display: flex; gap: 18px; flex-wrap: wrap; pointer-events: none; }
+  .hud b { color: var(--text); font-weight: 500; }
+
+  .panels { position: relative; z-index: 2; pointer-events: none; }
+  .panel { min-height: 100vh; display: flex; align-items: center; padding: 90px clamp(16px, 4vw, 44px); }
+  .panel > div { pointer-events: auto; width: min(520px, 100%); margin-left: auto; opacity: .0; transform: translateY(30px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .panel.in > div { opacity: 1; transform: none; }
+  .panel:first-child > div { margin-left: 0; width: min(760px, 100%); }
+  h1 { font: 400 clamp(44px, 7.4vw, 112px)/.93 var(--serif); letter-spacing: -.04em; font-variation-settings: "opsz" 144; margin: 16px 0 22px; }
+  h1 em, h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  h2 { font: 400 clamp(32px, 4vw, 54px)/1 var(--serif); letter-spacing: -.03em; margin: 12px 0 18px; }
+  p { color: var(--dim); } p strong { color: var(--text); font-weight: 500; }
+  .card { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 10px; padding: clamp(20px, 3vw, 34px); }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 18px; }
+  .nums div { background: var(--bg); padding: 16px; }
+  .nums b { display: block; font: 400 40px/1 var(--serif); letter-spacing: -.03em; color: var(--signal); }
+  .nums span { font-size: 13.5px; color: var(--dim); display: block; margin-top: 8px; }
+  ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 15.5px; }
+  li b { color: var(--text); font-weight: 500; }
+  li .mono { color: var(--mute); display: block; margin-bottom: 2px; }
+  .btn { display: inline-flex; gap: 12px; margin-top: 24px; background: var(--signal); color: var(--bg); text-decoration: none; padding: 15px 22px; border-radius: 4px; font-weight: 600; }
+  .btn:hover { color: var(--bg); background: #ff8560; }
+  .cue { margin-top: 26px; color: var(--mute); }
+  @media (max-width: 820px) {
+    .panel { align-items: flex-end; padding-bottom: 70px; }
+    .panel > div, .panel:first-child > div { margin: 0; width: 100%; }
+    .hud { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel > div { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>miguel-cano <i>/ remote · design C</i></b>
+  <a class="cta" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+</div>
+
+<div class="stage"><canvas id="globe" aria-label="Globe showing Bogotá connected to US cities"></canvas></div>
+<div class="hud mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>Chicago <b id="c-chi">--:--</b></span><span>Denver <b id="c-den">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span><span>drag the globe</span></div>
+
+<main class="panels">
+  <section class="panel" data-view="0"><div>
+    <span class="label">Miguel Cano · Senior Software Engineer</span>
+    <h1>AI agents built in Bogotá, <em>shipped on US time.</em></h1>
+    <p style="max-width:34em">20+ years of software, most of it remote with US teams. I build agents that hold up in production: scoped tools, output checked by code, evals that gate every change, a bill that stays capped.</p>
+    <p class="cue mono">↓ scroll: the globe follows the story</p>
+  </div></section>
+
+  <section class="panel" data-view="1"><div class="card">
+    <span class="label">01 · Same working day</span>
+    <h2>GMT-5, <em>all year.</em></h2>
+    <p>Bogotá sits on New York's clock in winter and one hour behind in summer. <strong id="overlap">My day overlaps fully with every US time zone.</strong></p>
+    <ul id="tz"></ul>
+  </div></section>
+
+  <section class="panel" data-view="2"><div class="card">
+    <span class="label">02 · US teams</span>
+    <h2>Where the work <em>has landed.</em></h2>
+    <ul>
+      <li><span class="mono">2023 — now · US · contract</span><b>Cultivate</b> · B2B SaaS used by 20,000+ people across 100+ enterprise clients. Top contributor by commits.</li>
+      <li><span class="mono">2021 — 2022 · Tampa, FL</span><b>Symphonic Distribution</b> · audio pipeline delivering to Spotify, Apple Music and 20+ platforms.</li>
+      <li><span class="mono">2025 — 2026 · contract</span><b>Cambiatuseuros</b> · cross-border payments, KYC/AML onboarding.</li>
+    </ul>
+  </div></section>
+
+  <section class="panel" data-view="3"><div class="card">
+    <span class="label">03 · Proof</span>
+    <h2>Agents, <em>with the numbers.</em></h2>
+    <div class="nums">
+      <div><b>300+</b><span>role-scoped tools behind one assistant</span></div>
+      <div><b>86%</b><span>lower AI cost after prompt caching</span></div>
+      <div><b>45/45</b><span>eval cases passing at $0.0013 per conversation</span></div>
+      <div><b>13×</b><span>faster p95: 4,558 ms to 342 ms</span></div>
+    </div>
+    <p style="margin-top:16px">From side projects I build to practice: <a href="https://widdo.co" target="_blank" rel="noopener">Widdo</a>, <a href="https://qerty.lat" target="_blank" rel="noopener">Qerty</a> and Kalma.</p>
+  </div></section>
+
+  <section class="panel" data-view="4"><div class="card">
+    <span class="label">04 · Contact</span>
+    <h2>Need an agent that <em>holds up?</em></h2>
+    <p>Open to senior remote roles with US companies, contract or full-time.</p>
+    <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
+  </div></section>
+</main>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = document.getElementById("globe"), ctx = cv.getContext("2d");
+  const D = Math.PI / 180;
+  const home = { n: "Bogotá", lat: 4.71, lon: -74.07, tz: "America/Bogota" };
+  const cities = [
+    { n: "New York", lat: 40.71, lon: -74.0, tz: "America/New_York", id: "c-ny" },
+    { n: "Tampa", lat: 27.95, lon: -82.46, tz: "America/New_York" },
+    { n: "Chicago", lat: 41.88, lon: -87.63, tz: "America/Chicago", id: "c-chi" },
+    { n: "Denver", lat: 39.74, lon: -104.99, tz: "America/Denver", id: "c-den" },
+    { n: "San Francisco", lat: 37.77, lon: -122.42, tz: "America/Los_Angeles", id: "c-sf" }
+  ];
+  // camera per panel: [center lon, center lat, zoom, arcs shown]
+  const views = [[-58, 14, 1.0, 0], [-88, 24, 1.25, 5], [-84, 30, 1.5, 2], [-96, 32, 1.2, 5], [-90, 26, 1.05, 5]];
+  let cam = { lon: -58, lat: 14, zoom: 1, arcs: 0 }, target = { ...cam }, drag = null, spin = 0, W = 0, H = 0, dpr = 1;
+
+  function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  addEventListener("resize", resize); resize();
+
+  const vec = (lat, lon) => { const a = lat * D, o = lon * D; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; };
+  function project(v, R, cx, cy) {
+    const lo = -(cam.lon + spin) * D, la = cam.lat * D;
+    let [x, y, z] = v;
+    let x1 = x * Math.cos(lo) + z * Math.sin(lo), z1 = -x * Math.sin(lo) + z * Math.cos(lo);
+    let y2 = y * Math.cos(la) - z1 * Math.sin(la), z2 = y * Math.sin(la) + z1 * Math.cos(la);
+    return [cx + x1 * R, cy - y2 * R, z2];
+  }
+  const slerp = (a, b, t) => { const d = Math.acos(Math.min(1, a[0]*b[0] + a[1]*b[1] + a[2]*b[2])), s = Math.sin(d) || 1; const k1 = Math.sin((1 - t) * d) / s, k2 = Math.sin(t * d) / s; return [a[0]*k1 + b[0]*k2, a[1]*k1 + b[1]*k2, a[2]*k1 + b[2]*k2]; };
+
+  // dotted sphere
+  const dots = []; for (let lat = -80; lat <= 80; lat += 5) { const n = Math.max(6, Math.round(72 * Math.cos(lat * D))); for (let i = 0; i < n; i++) dots.push(vec(lat, i * 360 / n)); }
+
+  function draw(t) {
+    const k = reduce ? 1 : 0.06;
+    cam.lon += (target.lon - cam.lon) * k; cam.lat += (target.lat - cam.lat) * k; cam.zoom += (target.zoom - cam.zoom) * k; cam.arcs += (target.arcs - cam.arcs) * (reduce ? 1 : 0.04);
+    if (!drag && !reduce) spin = Math.sin(t / 5200) * 5;
+    const wide = W > 820, R = Math.min(W, H) * (wide ? 0.4 : 0.44) * cam.zoom, cx = wide ? W * 0.36 : W * 0.5, cy = wide ? H * 0.54 : H * 0.36;
+    ctx.clearRect(0, 0, W, H);
+
+    const g = ctx.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R * 1.15);
+    g.addColorStop(0, "rgba(60,74,78,.42)"); g.addColorStop(.75, "rgba(22,28,30,.5)"); g.addColorStop(1, "rgba(14,17,19,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.15, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(120,140,145,.28)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+
+    for (const v of dots) { const [x, y, z] = project(v, R, cx, cy); if (z <= 0) continue; ctx.fillStyle = `rgba(150,170,175,${0.08 + z * 0.34})`; ctx.fillRect(x, y, 1.4, 1.4); }
+
+    // arcs from Bogotá
+    const a = vec(home.lat, home.lon);
+    cities.forEach((c, i) => {
+      const show = Math.max(0, Math.min(1, cam.arcs - i));
+      if (show <= 0) return;
+      const b = vec(c.lat, c.lon), N = 48;
+      ctx.beginPath(); let started = false;
+      for (let s = 0; s <= N * show; s++) {
+        const tt = s / N, p = slerp(a, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16;
+        const [x, y, z] = project([p[0] * lift, p[1] * lift, p[2] * lift], R, cx, cy);
+        if (z < -0.1) { started = false; continue; }
+        started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true;
+      }
+      ctx.strokeStyle = "rgba(255,106,61,.85)"; ctx.lineWidth = 1.4; ctx.stroke();
+      if (show >= 1 && !reduce) { // travelling pulse
+        const tt = ((t / 1900) + i * 0.21) % 1, p = slerp(a, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16;
+        const [x, y, z] = project([p[0] * lift, p[1] * lift, p[2] * lift], R, cx, cy);
+        if (z > 0) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); }
+      }
+      const [x, y, z] = project(b, R, cx, cy);
+      if (z > 0 && show > .9) { ctx.fillStyle = "#eae6dc"; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = "rgba(234,230,220,.85)"; ctx.fillText(c.n, x + 8, y - 6); }
+    });
+    const [hx, hy, hz] = project(a, R, cx, cy);
+    if (hz > 0) {
+      const pulse = reduce ? 0 : (t / 1400) % 1;
+      ctx.strokeStyle = `rgba(255,106,61,${1 - pulse})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, 5 + pulse * 18, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#ff6a3d"; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 7); ctx.fill();
+      ctx.font = "500 12px JetBrains Mono, monospace"; ctx.fillStyle = "#ff6a3d"; ctx.fillText("Bogotá · GMT-5", hx + 12, hy + 16);
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  // drag to rotate
+  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, lon: target.lon, lat: target.lat }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; target.lon = drag.lon - (e.clientX - drag.x) * 0.3; target.lat = Math.max(-60, Math.min(70, drag.lat + (e.clientY - drag.y) * 0.3)); });
+  cv.addEventListener("pointerup", () => drag = null); cv.addEventListener("pointercancel", () => drag = null);
+
+  // panels drive the camera
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    const v = views[+e.target.dataset.view]; target = { lon: v[0], lat: v[1], zoom: v[2], arcs: v[3] };
+  }), { threshold: 0.5 });
+  document.querySelectorAll(".panel").forEach(p => io.observe(p));
+
+  // clocks and time-zone table
+  const fmt = tz => new Date().toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+  const offset = tz => { const d = new Date(); const h = z => +d.toLocaleString("en-US", { timeZone: z, hour: "2-digit", hour12: false }) % 24; let diff = h(tz) - h(home.tz); if (diff > 12) diff -= 24; if (diff < -12) diff += 24; return diff; };
+  function tick() {
+    document.getElementById("c-bog").textContent = fmt(home.tz);
+    cities.forEach(c => { if (c.id) document.getElementById(c.id).textContent = fmt(c.tz); });
+    document.getElementById("tz").innerHTML = cities.filter(c => c.id).map(c => { const o = offset(c.tz); return `<li><span class="mono">${fmt(c.tz)} now</span><b>${c.n}</b> · ${o === 0 ? "same hour as Bogotá" : Math.abs(o) + (Math.abs(o) === 1 ? " hour " : " hours ") + (o > 0 ? "ahead of" : "behind") + " Bogotá"}</li>`; }).join("");
+  }
+  tick(); setInterval(tick, 20000);
+</script>
+</body>
+</html>
