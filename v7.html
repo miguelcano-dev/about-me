@@ -63,18 +63,25 @@
 
   /* hero */
   .hero { min-height: 100svh; display: grid; align-content: center; position: relative; padding: 110px 0 70px var(--gut); }
-  #globe { position: absolute; right: -6%; top: 50%; translate: 0 -50%; width: min(58vw, 640px); aspect-ratio: 1; height: auto; opacity: .95; z-index: -1; }
+  #globe { position: absolute; right: -5%; top: 50%; translate: 0 -50%; width: min(58vw, 640px); aspect-ratio: 1; height: auto; opacity: .95; z-index: -1; }
   .hero h1 { font: 400 clamp(52px, 9.4vw, 136px)/.9 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; }
   .hero h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
   .hero .role { margin-top: 26px; font: 500 clamp(17px, 1.7vw, 21px)/1.35 var(--sans); max-width: 26em; }
   .hero .pitch { margin-top: 12px; color: var(--dim); max-width: 31em; }
-  .facts { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; }
   .facts li { font: 12px var(--mono); padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(4px); }
   .facts li.go { border-color: var(--pass); color: var(--pass); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; animation: blink 2s infinite; } @keyframes blink { 50% { opacity: .3; } }
   .cta { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
   .btn { display: inline-flex; gap: 10px; background: var(--signal); color: var(--on-signal); text-decoration: none; padding: 13px 20px; border-radius: 4px; font-weight: 600; transition: transform .25s var(--ease), box-shadow .25s; } .btn:hover { color: var(--on-signal); transform: translateY(-2px); box-shadow: 0 10px 30px -8px rgba(var(--signal-rgb), .7); }
   .clocks { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mute); } .clocks b { color: var(--text); font-weight: 500; }
+  .reach { position: absolute; right: 0; bottom: 64px; display: grid; gap: 2px; width: 250px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(6px); }
+  .reach .label { margin-bottom: 6px; }
+  .reach button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; text-align: left; background: none; border: 0; padding: 6px 4px; border-radius: 6px; cursor: pointer; opacity: .55; transition: opacity .3s, background .3s; }
+  .reach button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mute); margin-top: 7px; grid-row: span 2; transition: all .3s; }
+  .reach button b { font: 500 14px var(--sans); } .reach button span { font: 11px var(--mono); color: var(--mute); }
+  .reach button.on, .reach button:hover { opacity: 1; background: color-mix(in srgb, var(--signal) 9%, transparent); }
+  .reach button.on::before { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 10px var(--signal); }
   .hint { position: absolute; bottom: 22px; left: var(--gut); color: var(--mute); }
 
   /* sections */
@@ -146,7 +153,8 @@
   @media (max-width: 760px) {
     :root { --gut: 34px; }
     .bar nav { display: none; } .hud { display: none; }
-    #globe { width: 96vw; right: -34%; top: 30%; opacity: .5; }
+    #globe { width: 96vw; right: -34%; top: 24%; opacity: .45; }
+    .reach { position: static; width: auto; margin-top: 26px; grid-template-columns: 1fr 1fr; } .reach .label { grid-column: 1 / -1; } .hint { display: none; }
     .nums { grid-template-columns: 1fr 1fr; }
     .branch { margin-left: 16px; } .job { padding: 18px 16px; } .js .job { transform: none; }
     .track { grid-template-columns: repeat(5, 1fr); gap: 2px; } .stp small { display: none; } .stp b { font-size: 11px; }
@@ -176,7 +184,7 @@
     <span class="label" data-node="start">Bogotá → United States · remote</span>
     <h1>Miguel <em>Cano</em></h1>
     <p class="role">Senior Full-Stack Engineer. I connect AI agents to real products, and make sure they hold.</p>
-    <p class="pitch">20+ years shipping web software, most of it remotely with US teams. Scoped tools, output checked by code, evals that gate every change.</p>
+    <p class="pitch">20+ years shipping web software, remotely, for teams in the US, Europe, Central America and Australia. Scoped tools, output checked by code, evals that gate every change.</p>
     <ul class="facts">
       <li class="go"><span class="dot"></span>Available now · full-time</li>
       <li>Colombia · GMT-5 · full US-hours overlap</li>
@@ -186,6 +194,15 @@
     <div class="cta">
       <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
       <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
+    </div>
+    <div class="reach" id="reach">
+      <span class="label">Teams and clients</span>
+      <button type="button" data-i="0"><b>United States</b><span>Cultivate · Symphonic</span></button>
+      <button type="button" data-i="1"><b>Spain</b><span>EVOFIT · Cambiatuseuros</span></button>
+      <button type="button" data-i="2"><b>Netherlands</b><span>client work</span></button>
+      <button type="button" data-i="3"><b>Central America</b><span>client work</span></button>
+      <button type="button" data-i="4"><b>Australia</b><span>client work</span></button>
+      <button type="button" data-i="5"><b>Southeast Asia</b><span>worked remotely from here</span></button>
     </div>
     <span class="hint mono">scroll · follow the signal ↓</span>
   </header>
@@ -198,17 +215,19 @@
 
       <div class="xp" style="margin-top:28px">
         <article class="job" data-node="job">
-          <div class="when"><span>Apr 2023 — Dec 2026</span><span>US company · contract · main role</span></div>
+          <div class="when"><span>2023 — now</span><span>Boulder, CO · contract · main role</span></div>
           <h3>Senior Full Stack Engineer <span>· Cultivate</span></h3>
-          <p><strong>B2B SaaS serving 20,000+ users across 100+ enterprise clients.</strong></p>
+          <p><strong>Corporate gifting platform trusted by 46% of the Fortune 100</strong> (company figure).</p>
           <ul class="pts">
-            <li>Top contributor to the main application over three and a half years, on a <strong>team of five developers</strong></li>
-            <li><strong>Reviewed the code of the other four</strong>; daily and weekly meetings in English with engineering and product</li>
+            <li><strong>Top contributor</strong> to the main application over three and a half years, on a small engineering team</li>
+            <li>Review teammates' code; daily and weekly meetings in English with engineering and product</li>
+            <li>Integrated Tango for digital gift cards, Postmark with per-client sending domains, and single sign-on</li>
+            <li>Built data exports, invoicing and the Metabase reports the business runs on</li>
             <li>Built the data-retention system that purges and redacts recipient personal data on schedule</li>
             <li><strong>Cut data retrieval time 40%</strong> with query optimization and Redis caching</li>
             <li>Carried the Laravel 10 upgrade and moved 14+ modules to an MVC structure</li>
           </ul>
-          <ul class="tags"><li>React</li><li>TypeScript</li><li>Laravel</li><li>Redis</li><li>AWS</li><li>Stripe</li></ul>
+          <ul class="tags"><li>React</li><li>TypeScript</li><li>Laravel</li><li>Redis</li><li>AWS</li><li>Stripe</li><li>Metabase</li></ul>
         </article>
 
         <div class="branch" data-branch>
@@ -216,7 +235,7 @@
           <article class="job" data-node="side">
             <div class="when"><span>2025 — 2026</span><span class="par">contract · in parallel</span></div>
             <h3>Senior Full Stack Engineer <span>· Cambiatuseuros</span></h3>
-            <p><strong>Cross-border payments and currency exchange between Europe and Venezuela, 1,000+ transactions a day.</strong></p>
+            <p><strong>Cross-border payments and currency exchange between Europe and Venezuela, thousands of transactions a month.</strong></p>
             <ul class="pts">
               <li>Updated the Vue frontend first, then <strong>moved it to React</strong> for version 2.0, on a Laravel backend</li>
               <li>Designed transactional REST APIs and payment-gateway integrations</li>
@@ -335,7 +354,6 @@
 
 <div class="hud" aria-hidden="true">signal <b id="hud-p">0%</b><br><span id="hud-n">node · start</span></div>
 
-<script src="globe.js"></script>
 <script>
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -347,11 +365,74 @@
   const tick = () => { $("#c-bog").textContent = fmt("America/Bogota"); $("#c-ny").textContent = fmt("America/New_York"); $("#c-sf").textContent = fmt("America/Los_Angeles"); };
   tick(); setInterval(tick, 20000);
 
-  // globe, remounted when the palette changes
-  function globe() {
-    const old = $("#globe"), cv = old.cloneNode(false); old.replaceWith(cv);
-    mountGlobe(cv, { lon: -88, lat: 22, ink: css("--ink-rgb"), signal: css("--signal-rgb") });
-  }
+  // ---- globe: turns to each place I've worked with, one route at a time ----
+  const places = [
+    { pts: [[40.01, -105.27, "Boulder"], [27.95, -82.46, "Tampa"]] },
+    { pts: [[40.42, -3.7, "Madrid"]] },
+    { pts: [[52.37, 4.9, "Amsterdam"]] },
+    { pts: [[9.93, -84.08, "Central America"]] },
+    { pts: [[-33.87, 151.21, "Sydney"]] },
+    { pts: [[13.75, 100.5, "Southeast Asia"]], from: true },
+  ];
+  let focus = 0, locked = false;
+  (function () {
+    const cv = $("#globe"), ctx = cv.getContext("2d"), D = Math.PI / 180, btns = $$("#reach button");
+    const vec = (la, lo) => { const a = la * D, o = lo * D; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; };
+    const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), sn = Math.sin(d) || 1, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; };
+    const home = vec(4.71, -74.07);
+    places.forEach(p => { p.v = p.pts.map(([la, lo]) => vec(la, lo)); const m = slerp(home, p.v[0], 0.58); p.lat = Math.asin(m[1]) / D * 0.8; p.lon = Math.atan2(m[0], m[2]) / D; });
+    let W = 0, H = 0, land = [], visible = false, raf = 0, lon = places[0].lon, lat = places[0].lat, since = 0;
+    function proj(v, R, cx, cy) { const lo = lon * D, la = lat * D, x1 = v[0] * Math.cos(lo) - v[2] * Math.sin(lo), z1 = v[0] * Math.sin(lo) + v[2] * Math.cos(lo); return [cx + x1 * R, cy - (v[1] * Math.cos(la) - z1 * Math.sin(la)) * R, v[1] * Math.sin(la) + z1 * Math.cos(la)]; }
+    function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function setFocus(i) { focus = i; since = performance.now(); btns.forEach((b, k) => b.classList.toggle("on", k === i)); if (reduce) { lon = places[i].lon; lat = places[i].lat; draw(since); } }
+    btns.forEach((b, i) => { b.addEventListener("pointerenter", () => { locked = true; setFocus(i); }); b.addEventListener("focus", () => { locked = true; setFocus(i); }); b.addEventListener("click", () => { locked = true; setFocus(i); }); });
+    $("#reach").addEventListener("pointerleave", () => { locked = false; since = performance.now(); });
+
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json").then(r => r.json()).then(topo => {
+      const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
+      const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
+      const ring = ids => ids.reduce((out, i) => { const pts = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return out.concat(out.length ? pts.slice(1) : pts); }, []);
+      const polys = []; topo.objects.land.geometries.forEach(g => (g.type === "Polygon" ? [g.arcs] : g.arcs).forEach(p => polys.push(ring(p[0]))));
+      const boxes = polys.map(r => { let a = 180, b = -180, c = 90, d = -90; r.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return [a, b, c, d]; });
+      const inside = (x, y) => polys.some((r, k) => { const B = boxes[k]; if (x < B[0] || x > B[1] || y < B[2] || y > B[3]) return false; let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit; } return hit; });
+      for (let la = -84; la <= 84; la += 2.2) { const step = 2.2 / Math.max(0.2, Math.cos(la * D)); for (let lo = -180; lo < 180; lo += step) if (inside(lo, la)) land.push(vec(la, lo)); }
+      if (reduce) draw(0);
+    }).catch(() => {});
+
+    function route(a, b, R, cx, cy, upTo) {
+      ctx.beginPath(); let pen = false;
+      for (let k = 0; k <= 48; k++) { const t = k / 48; if (t > upTo) break; const p = slerp(a, b, t), lift = 1 + Math.sin(t * Math.PI) * 0.16, [x, y, z] = proj(p.map(n => n * lift), R, cx, cy); if (z < -0.12) { pen = false; continue; } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
+      ctx.stroke();
+    }
+    function draw(t) {
+      const ink = css("--ink-rgb"), sig = css("--signal-rgb"), R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2;
+      if (!reduce) {
+        if (!locked && t - since > 3400) setFocus((focus + 1) % places.length);
+        const T = places[focus]; let dl = T.lon - lon; dl = ((dl + 540) % 360) - 180; lon += dl * 0.045; lat += (T.lat - lat) * 0.045;
+      }
+      ctx.clearRect(0, 0, W, H);
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.08); halo.addColorStop(0, `rgba(${sig},.07)`); halo.addColorStop(1, `rgba(${sig},0)`); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(${ink},.2)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+      const ds = Math.max(1.2, R / 150);
+      for (const v of land) { const [x, y, z] = proj(v, R, cx, cy); if (z > 0) { ctx.fillStyle = `rgba(${ink},${0.1 + z * 0.45})`; ctx.fillRect(x, y, ds, ds); } }
+      const grow = reduce ? 1 : Math.min(1, (t - since) / 900);
+      places.forEach((p, i) => p.v.forEach((b, k) => {
+        const act = i === focus;
+        ctx.setLineDash(p.from ? [3, 5] : []); ctx.lineWidth = act ? 1.8 : 1; ctx.strokeStyle = `rgba(${sig},${act ? .95 : .22})`;
+        route(home, b, R, cx, cy, act ? grow : 1); ctx.setLineDash([]);
+        const [x, y, z] = proj(b, R, cx, cy); if (z <= 0) return;
+        ctx.beginPath(); ctx.arc(x, y, act ? 4 : 2.4, 0, 7);
+        if (p.from) { ctx.strokeStyle = `rgba(${sig},${act ? 1 : .5})`; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = act ? `rgb(${sig})` : `rgba(${ink},.7)`; ctx.fill(); }
+        if (act) { ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9, y - 7);
+          if (!reduce) { const tt = ((t - since) / 1500) % 1, q = slerp(home, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16, [px, py, pz] = proj(q.map(n => n * lift), R, cx, cy); if (pz > -0.1) { ctx.fillStyle = `rgb(${sig})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.shadowBlur = 0; } } }
+      }));
+      const [hx, hy, hz] = proj(home, R, cx, cy);
+      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, 4 + pu * 14, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill(); ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillText("Bogotá · GMT-5", hx + 10, hy + 16); }
+      if (visible && !reduce) raf = requestAnimationFrame(draw);
+    }
+    resize(); setFocus(0); addEventListener("resize", () => { resize(); if (reduce) draw(0); });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; cancelAnimationFrame(raf); if (visible) { resize(); raf = requestAnimationFrame(draw); } }).observe(cv);
+  })();
 
   // palette
   const pal = $$(".pal button");
@@ -359,7 +440,6 @@
     document.documentElement.dataset.theme = t;
     pal.forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
     if (save) try { localStorage.setItem("g-theme", t); } catch (e) {}
-    globe();
   }
   pal.forEach(b => b.addEventListener("click", () => setTheme(b.dataset.t, true)));
   setTheme(document.documentElement.dataset.theme);
@@ -375,11 +455,11 @@
     gBase.innerHTML = gLit.innerHTML = gNodes.innerHTML = "";
     const gut = parseFloat(css("--gut")), col = $("main.col"), bx = gut > 50 ? 34 : 16;
     trunkX = offLeft(col) + gut * 0.36;
-    const cv = $("#globe").getBoundingClientRect(), gx = cv.left + scrollX + cv.width * 0.47, gy = cv.top + scrollY + cv.height * 0.6;
+    const cv = $("#globe").getBoundingClientRect(), gx = cv.left + scrollX + cv.width * 0.5, gy = cv.top + scrollY + cv.height * 0.96;
     const hero = $(".hero"), hb = offTop(hero) + hero.offsetHeight;
     const endEl = $('[data-node="end"]'); yEnd = offTop(endEl) + 8; yStart = hb - 10;
     // arc leaves the globe at Bogotá and becomes the trunk
-    path(`M ${gx} ${gy} C ${gx - 40} ${hb - 30}, ${trunkX} ${gy + 60}, ${trunkX} ${hb - 10} L ${trunkX} ${yEnd}`);
+    path(`M ${gx} ${gy} C ${gx} ${hb + 10}, ${trunkX} ${gy - 40}, ${trunkX} ${hb - 10} L ${trunkX} ${yEnd}`);
     path(`M ${trunkX} ${yEnd} L ${offLeft(endEl) - 14} ${yEnd}`);
     branches = $$("[data-branch]").map(b => {
       const y0 = offTop(b) - 26, y1 = offTop(b) + b.offsetHeight + 6, x = trunkX + bx, r = 22;
