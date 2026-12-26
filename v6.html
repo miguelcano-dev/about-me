@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Miguel Cano · Senior Software Engineer (design F)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1a17; --bg-2: #15231f; --line: #24352f; --text: #e6ede8; --dim: #9db0a8; --mute: #62776e;
+    --signal: #ffb54a; --pass: #7fd3a0; --bad: #ff8a66;
+    --serif: "Fraunces", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 400 16.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 20%), rgba(255,181,74,.07), transparent 70%); }
+  a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; } a:hover { color: var(--signal); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 3px; }
+  ul, ol { list-style: none; padding: 0; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+  .page { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(28px, 6vw, 96px); }
+
+  /* fixed column */
+  .side { position: sticky; top: 0; height: 100svh; padding: clamp(40px, 9vh, 96px) 0 clamp(28px, 6vh, 60px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+  .side h1 { font: 400 clamp(40px, 4.6vw, 64px)/.98 var(--serif); letter-spacing: -.035em; font-variation-settings: "opsz" 144; }
+  .side .role { margin-top: 12px; font: 500 18px/1.3 var(--sans); }
+  .side .pitch { margin-top: 14px; color: var(--dim); max-width: 22em; }
+  .side .pitch em { font-family: var(--serif); font-style: italic; color: var(--signal); font-size: 1.08em; }
+  .toc { display: grid; gap: 2px; }
+  .toc a { display: flex; align-items: center; gap: 14px; padding: 7px 0; text-decoration: none; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); transition: color .25s; }
+  .toc a::before { content: ""; width: 28px; height: 1px; background: currentColor; transition: width .3s var(--ease); }
+  .toc a:hover, .toc a.now { color: var(--text); } .toc a.now::before, .toc a:hover::before { width: 64px; } .toc a.now::before { background: var(--signal); }
+  .side .foot { display: grid; gap: 12px; }
+  .avail { color: var(--dim); } .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; }
+  .clocks { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mute); } .clocks b { color: var(--text); font-weight: 500; }
+  .btn { display: inline-flex; gap: 10px; justify-self: start; background: var(--signal); color: #1c1407; text-decoration: none; padding: 12px 18px; border-radius: 4px; font-weight: 600; } .btn:hover { color: #1c1407; background: #ffc670; }
+
+  /* scrolling column */
+  .main { padding: clamp(40px, 9vh, 96px) 0 60px; }
+  .main > section { padding-bottom: clamp(60px, 12vh, 120px); scroll-margin-top: clamp(40px, 9vh, 96px); }
+  .main h2 { font: 400 clamp(26px, 2.8vw, 36px)/1.1 var(--serif); letter-spacing: -.02em; margin: 10px 0 18px; } .main h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  .main p { color: var(--dim); } .main p + p { margin-top: 14px; } .main p strong { color: var(--text); font-weight: 500; }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 24px; }
+  .nums div { background: var(--bg); padding: 18px; } .nums b { display: block; font: 400 38px/1 var(--serif); letter-spacing: -.03em; color: var(--signal); } .nums span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--dim); }
+
+  /* verifier switch */
+  .chat { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; margin-top: 20px; }
+  .bubble { padding: 10px 14px; border-radius: 14px; max-width: 90%; font-size: 15.5px; }
+  .bubble.them { background: #20322c; justify-self: start; border-bottom-left-radius: 3px; }
+  .bubble.us { background: var(--text); color: #101a17; justify-self: end; border-bottom-right-radius: 3px; min-height: 4.4em; }
+  .chat[data-on="false"] .bubble.us { box-shadow: 0 0 0 2px var(--bad); } .chat[data-on="true"] .bubble.us { box-shadow: 0 0 0 2px var(--pass); }
+  .bubble mark { background: none; color: #c23a17; font-weight: 600; text-decoration: underline wavy #c23a17; text-underline-offset: 4px; }
+  .chat .tool { color: var(--mute); }
+  .verdict { font: 12.5px/1.5 var(--mono); } .chat[data-on="false"] .verdict { color: var(--bad); } .chat[data-on="true"] .verdict { color: var(--pass); }
+  .chat [data-v] { display: none; } .chat[data-on="true"] [data-v="on"], .chat[data-on="false"] [data-v="off"] { display: block; }
+  .switch { display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 500; margin-top: 6px; }
+  .switch .track { width: 56px; height: 30px; border-radius: 99px; background: var(--bad); position: relative; transition: background .3s; }
+  .switch .track::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); transition: transform .35s var(--ease); }
+  .switch[aria-checked="true"] .track { background: var(--pass); } .switch[aria-checked="true"] .track::after { transform: translateX(26px); }
+
+  /* rows */
+  .rows { display: grid; gap: 6px; margin: 0 -18px; }
+  .row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 18px; border-radius: 8px; border: 1px solid transparent; transition: background .25s, border-color .25s, opacity .25s; text-decoration: none; }
+  .rows:hover .row { opacity: .55; } .rows .row:hover { opacity: 1; background: var(--bg-2); border-color: var(--line); color: inherit; }
+  .row .when { font: 11.5px/1.7 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); padding-top: 3px; }
+  .row h3 { font: 500 17px/1.35 var(--sans); } .row h3 span { color: var(--signal); font-family: var(--mono); font-size: 13px; margin-left: 6px; transition: margin .2s; } .row:hover h3 span { margin-left: 10px; }
+  .row p { font-size: 15px; margin-top: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .tags li { font: 11.5px var(--mono); color: var(--pass); background: rgba(127,211,160,.09); padding: 4px 10px; border-radius: 99px; }
+  .big { font: 300 40px/1 var(--serif); color: var(--signal); letter-spacing: -.03em; }
+  dl { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); } dt, dd { padding: 13px 0; border-bottom: 1px solid var(--line); } dt { font: 12px var(--mono); color: var(--mute); padding-top: 16px; } dd { margin: 0; font-size: 15.5px; }
+  .fine { color: var(--mute); margin-top: 40px; }
+
+  .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); } .rv.in { opacity: 1; transform: none; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; gap: 0; }
+    .side { position: static; height: auto; padding-bottom: 20px; } .toc { display: none; }
+    .rows { margin: 0; } .row { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; } .rows:hover .row { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="side">
+    <div>
+      <span class="label">design F</span>
+      <h1>Miguel Cano</h1>
+      <p class="role">Senior Software Engineer · AI agents in production</p>
+      <p class="pitch">I build agents that <em>don't make things up</em>: scoped tools, output checked by code, evals that gate every change.</p>
+    </div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#about">About</a><a href="#proof">Try it</a><a href="#experience">Experience</a><a href="#work">Side projects</a><a href="#stack">Stack</a>
+    </nav>
+    <div class="foot">
+      <span class="avail mono"><span class="dot"></span>Open to remote roles with US companies</span>
+      <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
+      <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="about">
+      <span class="label">About</span>
+      <h2>Twenty years of software, <em>now pointed at agents.</em></h2>
+      <p>I've shipped web products for 20+ years, most of them remotely with US teams. Today I build the part of an AI feature that has to hold: <strong>tool calling, structured output verified in code, eval suites that run in CI, spend caps and prompt caching</strong>, on top of the backend and data work they depend on.</p>
+      <p>By day I'm a senior engineer on a B2B SaaS used by 20,000+ people. On my own time I build products end to end to practice production AI engineering, and I measure them.</p>
+      <div class="nums rv">
+        <div><b>300+</b><span>role-scoped tools behind one assistant</span></div>
+        <div><b>86%</b><span>lower AI cost after prompt caching</span></div>
+        <div><b>45/45</b><span>eval cases passing at $0.0013 per conversation</span></div>
+        <div><b>13×</b><span>faster p95: 4,558 ms to 342 ms</span></div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <span class="label">Try it · illustration</span>
+      <h2>Same question, same model. <em>Flip the verifier.</em></h2>
+      <p>The verifier is plain code. It compares every price, date and promise in the draft against what the tools returned.</p>
+      <div class="chat rv" id="vchat" data-on="true" aria-live="polite">
+        <div class="bubble them">Is the apartment still $180k? Can I visit Saturday?</div>
+        <div class="tool mono">tool · get_listing(id) → price 195,000 · visits Mon–Fri</div>
+        <div class="bubble us"><span data-v="on">It's listed at $195,000. Visits run Monday to Friday. Want me to ask for Friday?</span><span data-v="off">Yes, it's still <mark>$180k</mark>. See you <mark>Saturday</mark>!</span></div>
+        <div class="verdict"><span data-v="on">✓ draft blocked: 2 claims had no source · reply rebuilt from tool output · sent</span><span data-v="off">✕ sent to the buyer with 2 invented facts</span></div>
+        <button class="switch" id="vswitch" role="switch" aria-checked="true" type="button"><span class="track"></span><span id="vlabel">Verifier on · click to switch</span></button>
+      </div>
+    </section>
+
+    <section id="experience">
+      <span class="label">Experience</span>
+      <h2>Where I've done it, <em>and what came of it.</em></h2>
+      <div class="rows">
+        <div class="row rv"><span class="when">2023 — now<br>US · contract</span><div><h3>Senior Full Stack Engineer · Cultivate</h3><p><strong>B2B SaaS used by 20,000+ people across 100+ enterprise clients.</strong> Top contributor to the main codebase by commits. I scope work, design APIs and data changes, and write plans other engineers execute. Built the data-retention system that purges and redacts personal data on schedule; cut data retrieval time 40% with query optimization and Redis caching.</p><ul class="tags"><li>React</li><li>TypeScript</li><li>Laravel</li><li>AWS</li></ul></div></div>
+        <div class="row rv"><span class="when">2025 — 2026<br>contract</span><div><h3>Senior Full Stack Engineer · Cambiatuseuros</h3><p><strong>Cross-border payments platform.</strong> Transactional REST APIs, payment and KYC/AML integrations on Laravel, and part of the Vue to React migration.</p></div></div>
+        <div class="row rv"><span class="when">2025<br>client work</span><div><h3>EVOFIT · client project</h3><p><strong>WhatsApp AI agent for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p></div></div>
+        <div class="row rv"><span class="when">2021 — 2022<br>Tampa, FL</span><div><h3>Senior Software Developer · Symphonic Distribution</h3><p><strong>Releases delivered to Spotify, Apple Music and 20+ platforms.</strong> Audio-processing and distribution services; raised test coverage with PHPUnit and Cypress.</p><ul class="tags"><li>Node.js</li><li>TypeScript</li><li>PostgreSQL</li><li>AWS</li></ul></div></div>
+        <div class="row rv"><span class="when">2014 — 2017</span><div><h3>Panamericana Outsourcing</h3><p>Node.js, TypeScript and Laravel services and REST APIs kept in sync with SAP ERP.</p></div></div>
+        <div class="row rv"><span class="when">2003 — 2021</span><div><h3>Independent Senior Software Engineer · Weddo</h3><p><strong>20+ web applications, e-commerce platforms and custom CMS builds</strong> for clients in Colombia, the US and Spain, from scoping to support.</p></div></div>
+      </div>
+    </section>
+
+    <section id="work">
+      <span class="label">Side projects · live</span>
+      <h2>Built on my own time, <em>with the numbers.</em></h2>
+      <div class="rows">
+        <a class="row rv" href="case-widdo.html"><span class="big">86%</span><div><h3>Widdo<span>→</span></h3><p>Sports-club management with an AI assistant, used by 9 clubs. Prompt caching cut its AI cost 86%, with per-club spend caps on top.</p><ul class="tags"><li>300+ tools</li><li>17 eval suites</li><li>9,600+ tests</li><li>Laravel · React · Claude API</li></ul></div></a>
+        <a class="row rv" href="case-qerty.html"><span class="big">43</span><div><h3>Qerty<span>→</span></h3><p>Real-estate listings answered by an AI agent. 43 eval cases run before every push; a code verifier blocks invented prices, phones and links.</p><ul class="tags"><li>verified output</li><li>130+ RLS policies</li><li>Lighthouse 92–99</li><li>Next.js · Supabase</li></ul></div></a>
+        <a class="row rv" href="case-kalma.html"><span class="big">45/45</span><div><h3>Kalma<span>→</span></h3><p>Personal-finance assistant. About 55 tools that only propose; the user confirms and can undo. $0.0013 per conversation, 3.2 s median.</p><ul class="tags"><li>regression check in CI</li><li>AES-256-GCM memory</li><li>Next.js · Supabase · Whisper</li></ul></div></a>
+      </div>
+      <p style="margin-top:18px;font-size:15px">Also built to practice: <strong>Egoscope</strong>, a YouTube analytics backend in Python (FastAPI, pgvector, Celery; not launched); <strong>JobsAI</strong>, a pipeline that scores 1,000+ job postings per run; <strong>Cuenta</strong>, bill splitting from a photo.</p>
+    </section>
+
+    <section id="stack">
+      <span class="label">Stack</span>
+      <h2>What I reach for.</h2>
+      <dl>
+        <dt>languages</dt><dd>TypeScript · Python · PHP · SQL</dd>
+        <dt>product</dt><dd>React · Next.js · Node.js · FastAPI · Laravel</dd>
+        <dt>data</dt><dd>PostgreSQL · Supabase · pgvector · MySQL · Redis</dd>
+        <dt>ai</dt><dd>Claude and OpenAI APIs · tool calling · structured output · evals · prompt caching</dd>
+        <dt>ship</dt><dd>AWS · Vercel · Docker · GitHub Actions · Playwright · Sentry · Stripe</dd>
+      </dl>
+      <p class="fine mono">Miguel Cano · Colombia · GMT-5 · Plain HTML and CSS. No tracking.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const fmt = tz => new Date().toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { $("#c-bog").textContent = fmt("America/Bogota"); $("#c-ny").textContent = fmt("America/New_York"); $("#c-sf").textContent = fmt("America/Los_Angeles"); };
+  tick(); setInterval(tick, 20000);
+
+  // spotlight follows the pointer
+  addEventListener("pointermove", e => { document.body.style.setProperty("--mx", e.clientX + "px"); document.body.style.setProperty("--my", e.clientY + "px"); }, { passive: true });
+
+  // reveal + active section
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+  $$(".rv").forEach(el => io.observe(el));
+  const links = $$(".toc a"), secs = $$(".main > section");
+  function spy() {
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+    links.forEach((a, i) => a.classList.toggle("now", i === cur));
+  }
+  addEventListener("scroll", spy, { passive: true }); spy();
+
+  // verifier switch
+  const vs = $("#vswitch"), vc = $("#vchat"), vl = $("#vlabel");
+  vs.addEventListener("click", () => { const on = vs.getAttribute("aria-checked") !== "true"; vs.setAttribute("aria-checked", on); vc.dataset.on = on; vl.textContent = (on ? "Verifier on" : "Verifier off") + " · click to switch"; });
+</script>
+</body>
+</html>

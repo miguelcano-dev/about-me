@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Miguel Cano · Eval report (design E)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --ink: #14181a; --ink-2: #566063; --ink-3: #8b9598; --rule: #dfe3e0;
+    --pass: #1f8a55; --pass-bg: #e4f4ea; --run: #b7791f; --signal: #e8502a;
+    --serif: "Fraunces", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1); --gutter: clamp(16px, 4vw, 40px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 16.5px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; } a:hover { color: var(--signal); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 3px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 var(--gutter); }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* sticky run status */
+  .status { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .status .wrap { display: flex; align-items: center; gap: 16px; height: 50px; }
+  .status .name { font: 500 12.5px var(--mono); white-space: nowrap; } .status .name i { font-style: normal; color: var(--ink-3); }
+  .meter { flex: 1; height: 6px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 100%; background: var(--pass); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .5s var(--ease); }
+  .tally { font: 500 12.5px var(--mono); white-space: nowrap; } .tally b { color: var(--pass); }
+  .cta { font: 12px var(--mono); background: var(--ink); color: var(--bg); padding: 6px 12px; border-radius: 3px; text-decoration: none; white-space: nowrap; } .cta:hover { background: var(--signal); color: #fff; }
+  @media (max-width: 620px) { .status .name i, .meter { display: none; } .status .wrap { justify-content: space-between; } }
+
+  header.top { padding: clamp(48px, 10vh, 110px) 0 clamp(30px, 5vh, 54px); }
+  h1 { font: 400 clamp(40px, 7vw, 96px)/.95 var(--serif); letter-spacing: -.04em; font-variation-settings: "opsz" 144; margin: 16px 0 22px; max-width: 12em; }
+  h1 em, h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  .lede { color: var(--ink-2); max-width: 36em; font-size: 18px; }
+  .runmeta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 22px; color: var(--ink-2); } .runmeta b { color: var(--ink); font-weight: 500; }
+
+  h2 { font: 400 clamp(26px, 3.2vw, 40px)/1.05 var(--serif); letter-spacing: -.025em; }
+  .suite { margin-top: clamp(36px, 7vh, 70px); }
+  .suite > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .checks { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .check { border-top: 1px solid var(--rule); } .check:first-child { border-top: 0; }
+  .check > button { width: 100%; background: none; border: 0; cursor: pointer; text-align: left; display: grid; grid-template-columns: 26px 1fr auto 18px; gap: 12px; align-items: center; padding: 15px 18px; }
+  .check > button:hover { background: #fafbf9; }
+  .ico { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--rule); border-top-color: var(--run); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .check.pass .ico { animation: none; border: 0; background: var(--pass); position: relative; }
+  .check.pass .ico::after { content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .claim { font-weight: 500; } .check:not(.pass) .claim { color: var(--ink-3); }
+  .val { font: 500 12.5px var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .check.pass .val { color: var(--pass); background: var(--pass-bg); padding: 3px 8px; border-radius: 4px; }
+  .chev { color: var(--ink-3); transition: transform .25s; font-family: var(--mono); } .check.open .chev { transform: rotate(90deg); }
+  .ev { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+  .check.open .ev { grid-template-rows: 1fr; }
+  .ev > div { overflow: hidden; }
+  .ev p { padding: 0 18px 16px 56px; color: var(--ink-2); max-width: 46em; }
+  .ev p .mono { display: block; margin-top: 6px; color: var(--ink-3); }
+  @media (max-width: 620px) { .check > button { grid-template-columns: 22px 1fr 14px; } .val { display: none; } .ev p { padding-left: 18px; } }
+
+  /* cost slider */
+  .costbox { background: var(--ink); color: #eef1ec; border-radius: 10px; padding: clamp(22px, 4vw, 40px); margin-top: 14px; }
+  .costbox p { color: #a9b2b0; max-width: 40em; }
+  .costbox input[type=range] { width: 100%; margin: 26px 0 8px; accent-color: var(--signal); }
+  .bars { display: grid; gap: 14px; margin-top: 20px; }
+  .bar { display: grid; grid-template-columns: 130px 1fr 92px; gap: 12px; align-items: center; font: 12.5px var(--mono); color: #a9b2b0; }
+  .bar i { display: block; height: 22px; border-radius: 3px; background: #4b5557; transform-origin: 0 50%; }
+  .bar.after i { background: var(--signal); width: 14%; }
+  .bar b { color: #fff; font: 400 22px/1 var(--serif); text-align: right; }
+  .saved { margin-top: 22px; font: 400 clamp(26px, 4vw, 46px)/1 var(--serif); letter-spacing: -.03em; } .saved em { color: var(--signal); font-style: italic; font-weight: 300; }
+  .fineprint { margin-top: 12px; font: 11.5px var(--mono); color: #7f8a88; }
+  @media (max-width: 620px) { .bar { grid-template-columns: 90px 1fr 74px; } }
+
+  .xp { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; margin-top: 14px; }
+  .xp li { list-style: none; display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 15px 18px; border-top: 1px solid var(--rule); } .xp li:first-child { border-top: 0; }
+  .xp .mono { color: var(--ink-3); padding-top: 3px; } .xp b { font-weight: 500; } .xp span { color: var(--ink-2); }
+  @media (max-width: 620px) { .xp li { grid-template-columns: 1fr; gap: 2px; } }
+
+  .end { margin: clamp(50px, 10vh, 100px) 0 0; background: var(--pass); color: #fff; padding: clamp(50px, 10vh, 100px) 0 30px; }
+  .end h2 { font-size: clamp(38px, 6.5vw, 88px); line-height: .96; letter-spacing: -.04em; max-width: 11em; } .end h2 em { color: #fff; }
+  .end p { margin-top: 20px; max-width: 34em; color: #d9efe2; font-size: 18px; }
+  .btn { display: inline-flex; gap: 12px; margin-top: 30px; background: #fff; color: var(--ink); text-decoration: none; padding: 15px 22px; border-radius: 4px; font-weight: 600; } .btn:hover { color: var(--ink); background: #fdeee9; }
+  .end .fine { margin-top: 60px; padding-top: 16px; border-top: 1px solid #56a67d; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #cfe9da; }
+  @media (prefers-reduced-motion: reduce) { .ico { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="status">
+  <div class="wrap">
+    <span class="name">miguel-cano <i>/ eval run · design E</i></span>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <span class="tally"><b id="passed">0</b>/<span id="total">0</span> passed</span>
+    <a class="cta" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <span class="label">Miguel Cano · Senior Software Engineer · AI agents in production</span>
+    <h1>Don't take my word. <em>Run the checks.</em></h1>
+    <p class="lede">I gate every change to an agent with an eval suite. This page does the same to me: each claim is a check, it runs as you scroll, and you can open it to see the evidence.</p>
+    <div class="runmeta mono"><span>candidate <b>miguel-cano</b></span><span>target <b>senior remote role · US</b></span><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></div>
+  </header>
+
+  <section class="suite">
+    <header><h2>Suite 1 · <em>Working with US teams</em></h2><span class="label">5 checks</span></header>
+    <div class="checks">
+      <div class="check" data-val="20,000+ users"><button type="button"><i class="ico"></i><span class="claim">Ships in production for a US company today</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Cultivate, contract since 2023: B2B SaaS used by 20,000+ people across 100+ enterprise clients. Top contributor to the main codebase by commits.<span class="mono">evidence · Cultivate · React, TypeScript, Laravel, AWS</span></p></div></div></div>
+      <div class="check" data-val="40% faster retrieval"><button type="button"><i class="ico"></i><span class="claim">Leaves systems faster and safer than he found them</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>At Cultivate: a data-retention system that purges and redacts personal data on schedule, and data retrieval time cut 40% with query optimization and Redis caching.<span class="mono">evidence · Cultivate</span></p></div></div></div>
+      <div class="check" data-val="20+ platforms · payments"><button type="button"><i class="ico"></i><span class="claim">Has shipped in music distribution and payments</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Symphonic Distribution (Tampa, FL): services that deliver releases to Spotify, Apple Music and 20+ platforms. Cambiatuseuros: transactional APIs, payment and KYC/AML integrations.<span class="mono">evidence · Symphonic, Cambiatuseuros</span></p></div></div></div>
+      <div class="check" data-val="20+ years"><button type="button"><i class="ico"></i><span class="claim">Two decades of software underneath the agents</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Building web products since 2002, remote for most of that time.<span class="mono">evidence · experience below</span></p></div></div></div>
+      <div class="check" data-val="GMT-5"><button type="button"><i class="ico"></i><span class="claim">Works the same day as the team</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Colombia, GMT-5 all year. Right now it is <b id="ev-bog">--:--</b> in Bogotá and <b id="ev-ny">--:--</b> in New York.<span class="mono">evidence · live clocks</span></p></div></div></div>
+    </div>
+  </section>
+
+  <section class="suite" data-suite="Agents">
+    <header><h2>Suite 2 · <em>Agents</em></h2><span class="label">5 checks</span></header>
+    <div class="checks">
+      <div class="check" data-val="300+ tools"><button type="button"><i class="ico"></i><span class="claim">Tools are scoped by role</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>One assistant with 300+ tools. Each role sees only what it may use, and the model searches for a tool instead of carrying all of them.<span class="mono">evidence · Widdo · <a href="case-widdo.html">case study</a></span></p></div></div></div>
+      <div class="check" data-val="~55 propose tools"><button type="button"><i class="ico"></i><span class="claim">The agent proposes; a person confirms every write</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>About 55 tools that only propose a change. The user confirms with a one-time token and can undo.<span class="mono">evidence · Kalma, Widdo · <a href="case-kalma.html">case study</a></span></p></div></div></div>
+      <div class="check" data-val="0 unsourced facts sent"><button type="button"><i class="ico"></i><span class="claim">Output is verified in code before it is sent</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Replies come back as JSON under a schema. A verifier blocks any price, phone, link or promise that no tool returned.<span class="mono">evidence · Qerty · <a href="case-qerty.html">case study</a></span></p></div></div></div>
+      <div class="check" data-val="45/45 · 43 pre-push"><button type="button"><i class="ico"></i><span class="claim">Evals gate every change, prompt injection included</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Suites of 40 to 250 cases in four projects, scored by an LLM judge and compared against a baseline in CI. One suite passes 45 of 45; another runs 43 cases before every push.<span class="mono">evidence · Kalma, Qerty, Widdo</span></p></div></div></div>
+      <div class="check" data-val="86% lower · $0.0013"><button type="button"><i class="ico"></i><span class="claim">The bill is capped and measured</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Spend caps that fail closed, provider failover and prompt caching. Caching cut one assistant's AI cost by 86%; another runs at $0.0013 per conversation.<span class="mono">evidence · Widdo, Kalma, Qerty</span></p></div></div></div>
+    </div>
+  </section>
+
+  <section class="suite">
+    <header><h2>Drag it · <em>what 86% looks like</em></h2><span class="label">illustration</span></header>
+    <div class="costbox">
+      <p>Set a monthly AI bill. The second bar applies the reduction I measured on Widdo's assistant after adding prompt caching.</p>
+      <input type="range" id="bill" min="500" max="50000" step="500" value="8000" aria-label="Monthly AI bill in dollars">
+      <div class="bars">
+        <div class="bar"><span>before caching</span><i></i><b id="before">$8,000</b></div>
+        <div class="bar after"><span>after caching</span><i></i><b id="after">$1,120</b></div>
+      </div>
+      <p class="saved"><em id="saved">$6,880</em> back every month.</p>
+      <p class="fineprint">86% is a measured result on one assistant. Your saving depends on how much of your prompt repeats.</p>
+    </div>
+  </section>
+
+  <section class="suite">
+    <header><h2>Suite 3 · <em>Engineering</em></h2><span class="label">4 checks</span></header>
+    <div class="checks">
+      <div class="check" data-val="13× · 4,558 → 342 ms"><button type="button"><i class="ico"></i><span class="claim">Performance is measured, then fixed</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>Tournament results p95 from 4,558 ms to 342 ms. A listing page's LCP from 9.6 s to under 2.1 s, Lighthouse 92–99 on mobile.<span class="mono">evidence · Widdo, Qerty</span></p></div></div></div>
+      <div class="check" data-val="9,600+ · 1,800+"><button type="button"><i class="ico"></i><span class="claim">Tests are a habit</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>9,600+ backend tests on one product and 1,800+ on another.<span class="mono">evidence · Widdo, Qerty</span></p></div></div></div>
+      <div class="check" data-val="130+ RLS policies"><button type="button"><i class="ico"></i><span class="claim">One user cannot read another's data</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>130+ row-level-security policies, with tests that prove the isolation instead of assuming it.<span class="mono">evidence · Qerty</span></p></div></div></div>
+      <div class="check" data-val="TS · Python · PHP"><button type="button"><i class="ico"></i><span class="claim">Full stack, front to data</span><span class="val">running</span><span class="chev">›</span></button>
+        <div class="ev"><div><p>TypeScript, React, Next.js, Node.js, Python (FastAPI), PHP/Laravel. PostgreSQL, Supabase, pgvector, MySQL, Redis. Claude and OpenAI APIs. AWS, Vercel, Docker, GitHub Actions, Playwright, Sentry, Stripe.<span class="mono">evidence · stack across all projects</span></p></div></div></div>
+    </div>
+  </section>
+
+  <section class="suite">
+    <header><h2>Run history</h2><span class="label">experience</span></header>
+    <ul class="xp">
+      <li><span class="mono">2023 — now · US · contract</span><div><b>Cultivate</b> · <span>Senior Full Stack Engineer. B2B SaaS, 20,000+ users, 100+ enterprise clients. Top contributor by commits; data-retention system; retrieval time cut 40%.</span></div></li>
+      <li><span class="mono">2024 — now · side projects</span><div><b>Independent AI projects</b> · <span>Widdo, Qerty, Kalma and others, built on my own time to practice production AI engineering.</span></div></li>
+      <li><span class="mono">2025 — 2026 · contract</span><div><b>Cambiatuseuros</b> · <span>Cross-border payments: transactional APIs, payment and KYC/AML integrations, Vue to React migration.</span></div></li>
+      <li><span class="mono">2025 · client work</span><div><b>EVOFIT</b> · <span>WhatsApp AI agent for a 17-gym chain in Spain, with voice notes and handoff to a person.</span></div></li>
+      <li><span class="mono">2021 — 2022 · Tampa, FL</span><div><b>Symphonic Distribution</b> · <span>Audio-processing and distribution services delivering to Spotify, Apple Music and 20+ platforms; raised test coverage.</span></div></li>
+      <li><span class="mono">2014 — 2017</span><div><b>Panamericana Outsourcing</b> · <span>Node.js, TypeScript and Laravel services and REST APIs synced with SAP ERP.</span></div></li>
+      <li><span class="mono">2003 — 2021</span><div><b>Weddo</b> · <span>20+ web applications, e-commerce platforms and custom CMS builds for clients in Colombia, the US and Spain.</span></div></li>
+    </ul>
+  </section>
+</div>
+
+<footer class="end">
+  <div class="wrap">
+    <span class="label" style="color:#cfe9da">Result</span>
+    <h2><span id="endTally">14/14</span> passed. <em>Ready to merge.</em></h2>
+    <p>Open to senior remote roles with US companies, contract or full-time.</p>
+    <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
+    <div class="fine mono"><span>Miguel Cano · Colombia · GMT-5</span><span>Plain HTML and CSS. No tracking.</span></div>
+  </div>
+</footer>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = tz => new Date().toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { $("#c-bog").textContent = $("#ev-bog").textContent = fmt("America/Bogota"); $("#c-ny").textContent = $("#ev-ny").textContent = fmt("America/New_York"); $("#c-sf").textContent = fmt("America/Los_Angeles"); };
+  tick(); setInterval(tick, 20000);
+
+  // checks run when they scroll into view
+  const checks = $$(".check"); let passed = 0;
+  $("#total").textContent = checks.length; $("#endTally").textContent = checks.length + "/" + checks.length;
+  function pass(c) {
+    if (c.classList.contains("pass")) return;
+    c.classList.add("pass"); c.querySelector(".val").textContent = c.dataset.val;
+    $("#passed").textContent = ++passed; $("#meter").style.setProperty("--p", passed / checks.length);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const i = [...e.target.parentNode.children].indexOf(e.target);
+    setTimeout(() => pass(e.target), reduce ? 0 : 450 + i * 260);
+  }), { threshold: 0.6 });
+  checks.forEach(c => { io.observe(c); c.querySelector("button").addEventListener("click", () => c.classList.toggle("open")); c.querySelector("button").setAttribute("aria-expanded", "false"); });
+  checks.forEach(c => c.querySelector("button").addEventListener("click", () => c.querySelector("button").setAttribute("aria-expanded", c.classList.contains("open"))));
+
+  // cost slider
+  const bill = $("#bill"), money = n => "$" + Math.round(n).toLocaleString("en-US");
+  const beforeBar = $(".bar:not(.after) i");
+  function cost() {
+    const v = +bill.value;
+    $("#before").textContent = money(v); $("#after").textContent = money(v * 0.14); $("#saved").textContent = money(v * 0.86);
+    beforeBar.style.width = "100%";
+  }
+  bill.addEventListener("input", cost); cost();
+</script>
+</body>
+</html>
