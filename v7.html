@@ -62,14 +62,14 @@
   .pal [data-t="ember"] { background: linear-gradient(135deg, #0f1a17 50%, #ffb54a 50%); } .pal [data-t="ion"] { background: linear-gradient(135deg, #07090f 50%, #7cf5d0 50%); } .pal [data-t="paper"] { background: linear-gradient(135deg, #f3efe6 50%, #e0421a 50%); }
 
   /* hero */
-  .wrap.wide { max-width: 1360px; }
-  .hero { position: relative; padding: clamp(84px, 11vh, 120px) 0 0 var(--gut); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(20px, 4vw, 56px); align-items: center; }
-  #globe { display: block; width: 100%; max-width: min(640px, 78vh); aspect-ratio: 1; justify-self: center; }
+  .wrap.wide { max-width: none; padding: 0 clamp(18px, 4vw, 72px); }
+  .hero { position: relative; padding: clamp(84px, 11vh, 120px) 0 0 var(--gut); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px clamp(24px, 6vw, 110px); align-items: center; }
+  #globe { display: block; width: clamp(280px, 34vw, 500px); max-width: 62vh; aspect-ratio: 1; justify-self: end; margin-right: clamp(0px, 4vw, 80px); }
   .hero h1 em { display: block; }
   .hero h1 { font: 400 clamp(56px, 8.4vw, 132px)/.86 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; margin-top: 10px; }
   .hero h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
   .hero .role { margin-top: 22px; font: 500 clamp(17px, 1.7vw, 21px)/1.35 var(--sans); max-width: 24em; }
-  .hero .pitch { margin-top: 12px; color: var(--dim); max-width: 31em; }
+  .hero .pitch { margin-top: 12px; color: var(--dim); max-width: 36em; }
   .facts { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
   .facts li { font: 12px var(--mono); padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
   .facts li.go { border-color: var(--pass); color: var(--pass); }
@@ -79,7 +79,7 @@
   .clocks { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mute); } .clocks b { color: var(--text); font-weight: 500; }
 
   .world { display: none; }
-  .reach { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding-left: var(--gut); margin-top: clamp(18px, 4vh, 40px); }
+  .reach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-left: var(--gut); max-width: 640px; margin-top: clamp(18px, 4vh, 40px); }
   .reach .label { grid-column: 1 / -1; margin-bottom: 4px; }
   .reach button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; align-content: start; text-align: left; background: none; border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; cursor: pointer; opacity: .6; transition: opacity .3s, background .3s, border-color .3s; }
   .reach button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mute); margin-top: 7px; grid-row: span 2; transition: all .3s; }
@@ -191,7 +191,7 @@
 
   .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); } .js .rv.in { opacity: 1; transform: none; }
 
-  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero h1 em { display: inline; } #globe { max-width: min(520px, 100%); } .reach { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero h1 em { display: inline; } #globe { width: min(420px, 100%); max-width: none; justify-self: center; margin-right: 0; } .reach { max-width: none; } }
   @media (max-width: 900px) {
     .pin { grid-template-columns: 1fr; gap: 14px; align-content: start; padding-top: 14px; } .stage { height: 215px; } .step h3 { font-size: 34px; } .step p { margin-top: 10px; font-size: 14.5px; } .rail { margin-top: 8px; }
     .tracebox { font-size: 10.5px; min-height: 0; box-shadow: none; } .tracebox li { grid-template-columns: 54px 1fr; gap: 8px; padding: 2px 0; } .tracebox ol { padding: 8px 12px; } .tracebox header, .tracebox footer { padding: 7px 12px; font-size: 10px; }
@@ -246,7 +246,7 @@
   </header>
 </div>
 
-<div class="wrap">
+<div class="wrap wide">
   <div class="reach" id="reach">
     <span class="label" data-node="start">Teams and clients</span>
     <button type="button" data-i="0"><b>United States</b><span>Cultivate · Symphonic</span></button>
@@ -257,8 +257,10 @@
     <button type="button" data-i="5"><b>Southeast Asia</b><span>worked remotely from here</span></button>
   </div>
   <span class="hint mono">scroll · follow the signal ↓</span>
+</div>
 
-  <main class="col">
+<div class="wrap">
+<main class="col">
     <section class="blk" id="experience">
       <span class="label" data-node="sec">01 · Experience</span>
       <h2 data-scr>Where the signal has <em>already travelled.</em></h2>
@@ -588,9 +590,10 @@
     const reach = $("#reach"), hb = offTop(reach) + reach.offsetHeight + 40;
     const endEl = $('[data-node="end"]'); yEnd = offTop(endEl) + 8; yStart = gy;
     // the wire leaves the globe and becomes the trunk
-    const c1 = gy + (hb - gy) * 0.6, c2 = gy + (hb - gy) * 0.4;
-    path(`M ${gx} ${gy} C ${gx} ${c1}, ${trunkX} ${c2}, ${trunkX} ${hb} L ${trunkX} ${yEnd}`);
-    lead = Array.from({ length: 61 }, (_, i) => { const t = i / 60, u = 1 - t; return [u * u * u * gx + 3 * u * u * t * gx + 3 * u * t * t * trunkX + t * t * t * trunkX, u * u * u * gy + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * hb]; });
+    // straight down beside the region list, then one sweep across to the trunk
+    const y1 = Math.max(gy, hb - 70), y2 = hb + 90;
+    path(`M ${gx} ${gy} L ${gx} ${y1} C ${gx} ${y2}, ${trunkX} ${y1}, ${trunkX} ${y2} L ${trunkX} ${yEnd}`);
+    lead = [[gx, gy]].concat(Array.from({ length: 61 }, (_, i) => { const t = i / 60, u = 1 - t; return [u * u * u * gx + 3 * u * u * t * gx + 3 * u * t * t * trunkX + t * t * t * trunkX, u * u * u * y1 + 3 * u * u * t * y2 + 3 * u * t * t * y1 + t * t * t * y2]; }));
     path(`M ${trunkX} ${yEnd} L ${offLeft(endEl) - 14} ${yEnd}`);
     branches = $$("[data-branch]").map(b => {
       const y0 = offTop(b) - 26, y1 = offTop(b) + b.offsetHeight + 6, x = trunkX + bx, r = 22;
