@@ -27,6 +27,8 @@
     --mono: "JetBrains Mono", ui-monospace, monospace;
     --gutter: clamp(20px, 5vw, 72px);
     --measure: 1180px;
+    --bar: 46px;
+    --ease: cubic-bezier(.2,.7,.2,1);
   }
   * { box-sizing: border-box; margin: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -35,12 +37,13 @@
     color: var(--ink);
     font: 400 17px/1.55 var(--sans);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   ::selection { background: var(--signal); color: var(--paper); }
   a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
   a:hover { color: var(--signal); }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+  ol, ul { padding: 0; list-style: none; }
 
   .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--gutter); }
   .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: .02em; }
@@ -48,146 +51,189 @@
 
   /* ── run bar ─────────────────────────────── */
   .runbar {
-    position: sticky; top: 0; z-index: 20;
+    position: sticky; top: 0; z-index: 30;
     background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--rule);
   }
-  .runbar .wrap { display: flex; align-items: center; gap: 18px; height: 46px; }
+  .runbar .wrap { display: flex; align-items: center; gap: 18px; height: var(--bar); }
   .runbar .name { font-family: var(--mono); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
   .runbar .name i { font-style: normal; color: var(--ink-3); }
-  .steps { display: flex; gap: 4px; flex: 1; justify-content: center; }
-  .steps a {
+  .nav { display: flex; gap: 4px; flex: 1; justify-content: center; }
+  .nav a {
     font-family: var(--mono); font-size: 11.5px; text-decoration: none; color: var(--ink-3);
     padding: 5px 9px; border-radius: 3px; display: flex; gap: 6px; align-items: center; white-space: nowrap;
     transition: color .2s, background .2s;
   }
-  .steps a::before { content: "○"; font-size: 9px; }
-  .steps a.done { color: var(--ink-2); }
-  .steps a.done::before { content: "✓"; color: var(--pass); font-size: 11px; }
-  .steps a.now { color: var(--ink); background: var(--paper-2); }
-  .steps a.now::before { content: "●"; color: var(--signal); animation: blink 1.4s infinite; }
+  .nav a::before { content: "○"; font-size: 9px; }
+  .nav a.done { color: var(--ink-2); }
+  .nav a.done::before { content: "✓"; color: var(--pass); font-size: 11px; }
+  .nav a.now { color: var(--ink); background: var(--paper-2); }
+  .nav a.now::before { content: "●"; color: var(--signal); animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: .25; } }
   .runbar .cta {
     font-family: var(--mono); font-size: 12px; text-decoration: none; white-space: nowrap;
     background: var(--ink); color: var(--paper); padding: 6px 12px; border-radius: 3px;
   }
   .runbar .cta:hover { background: var(--signal); color: var(--paper); }
-  @media (max-width: 860px) { .steps { display: none; } .runbar .wrap { justify-content: space-between; } }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--signal); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  @media (max-width: 860px) { .nav { display: none; } .runbar .wrap { justify-content: space-between; } }
 
   /* ── hero ────────────────────────────────── */
-  .hero { padding: clamp(56px, 11vh, 130px) 0 clamp(48px, 8vh, 96px); position: relative; }
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(32px, 5vw, 80px); align-items: end; }
+  .hero { min-height: calc(100svh - var(--bar)); display: flex; flex-direction: column; justify-content: center; padding: clamp(40px, 8vh, 90px) 0 clamp(36px, 6vh, 70px); position: relative; }
+  .hero-in { will-change: transform, opacity; width: 100%; }
   .hero h1 {
-    font: 400 clamp(44px, 7.1vw, 104px)/.96 var(--serif);
+    font: 400 clamp(46px, min(10.4vw, 17.5vh), 158px)/.92 var(--serif);
     font-variation-settings: "opsz" 144;
-    letter-spacing: -.035em;
-    margin: 22px 0 28px;
+    letter-spacing: -.04em;
+    margin: 24px 0 clamp(28px, 5vh, 52px);
   }
   .hero h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
-  .hero p.lede { font-size: clamp(17px, 1.45vw, 20px); color: var(--ink-2); max-width: 33em; }
+  .hero h1 .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .04em .14em 0; margin-bottom: -.14em; }
+  .hero h1 .w > span { display: inline-block; transform: translateY(110%); animation: rise .9s var(--ease) forwards; animation-delay: calc(var(--n) * 70ms + 120ms); }
+  @keyframes rise { to { transform: none; } }
+  .hero-foot { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 80px); align-items: end; }
+  .hero p.lede { font-size: clamp(17px, 1.45vw, 20px); color: var(--ink-2); max-width: 34em; }
   .hero p.lede strong { color: var(--ink); font-weight: 500; }
-  .avail { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; align-items: center; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; box-shadow: 0 0 0 0 color-mix(in srgb, var(--pass) 60%, transparent); animation: pulse 2.4s infinite; }
-  @keyframes pulse { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .avail { display: grid; gap: 10px; justify-items: start; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pass) 60%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   .clocks { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-2); }
   .clocks b { font-weight: 500; color: var(--ink); }
-
-  /* trace */
-  .trace {
-    background: var(--ink); color: #e9e3d6; border-radius: 6px;
-    font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
-    box-shadow: 0 30px 60px -30px rgba(23,21,18,.55), 14px 14px 0 var(--paper-2);
-    transform: rotate(.6deg);
-  }
-  .trace header { display: flex; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid #34302a; color: #8f887b; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-  .trace ol { list-style: none; padding: 14px 16px 6px; min-height: 318px; }
-  .trace li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 4px 0; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
-  .trace li.on { opacity: 1; transform: none; }
-  .trace .who { color: #8f887b; }
-  .trace .bad { color: #ff8a66; }
-  .trace .ok { color: #7fd3a0; }
-  .trace s { color: #8f887b; text-decoration-color: #ff8a66; }
-  .trace footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 12px; border-top: 1px solid #34302a; color: #8f887b; font-size: 11px; }
-  .trace button { font: inherit; color: #e9e3d6; background: none; border: 1px solid #4a453d; border-radius: 3px; padding: 3px 9px; cursor: pointer; }
-  .trace button:hover { border-color: var(--signal); color: var(--signal); }
-  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .trace { transform: none; } }
+  .cue { margin-top: 14px; color: var(--ink-3); display: inline-flex; gap: 10px; align-items: center; }
+  .cue i { width: 1px; height: 34px; background: var(--ink-3); display: block; transform-origin: 50% 0; animation: drip 1.8s var(--ease) infinite; }
+  @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  .fade { opacity: 0; animation: fadeup .9s var(--ease) forwards; animation-delay: var(--d, .8s); }
+  @keyframes fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 760px) { .hero-foot { grid-template-columns: 1fr; } }
 
   /* ── numbers ─────────────────────────────── */
-  .numbers { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .numbers { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); background: var(--paper); position: relative; z-index: 2; }
   .numbers .wrap { display: grid; grid-template-columns: repeat(4, 1fr); padding-left: 0; padding-right: 0; }
-  .num { padding: 26px var(--gutter) 28px; border-left: 1px solid var(--rule); }
-  .num:first-child { border-left: 0; }
-  .num b { display: block; font: 400 clamp(38px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.03em; font-variation-settings: "opsz" 144; }
-  .num b sup { font-size: .62em; color: var(--signal); vertical-align: baseline; position: relative; top: -.42em; margin-left: 3px; font: 500 .5em/0 var(--sans); }
+  .num { padding: 26px 28px 28px; border-left: 1px solid var(--rule); }
+  .num:first-child { border-left: 0; padding-left: var(--gutter); }
+  .num b { display: block; font: 400 clamp(38px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.03em; font-variation-settings: "opsz" 144; font-variant-numeric: tabular-nums; }
+  .num b sup { color: var(--signal); vertical-align: baseline; position: relative; top: -.42em; margin-left: 3px; font: 500 .5em/0 var(--sans); }
   .num span { display: block; margin-top: 10px; font-size: 14.5px; color: var(--ink-2); max-width: 17em; }
-  @media (min-width: 1181px) { .num { padding-left: 28px; padding-right: 28px; } .num:first-child { padding-left: var(--gutter); } }
-  @media (max-width: 760px) { .numbers .wrap { grid-template-columns: 1fr 1fr; } .num:nth-child(3) { border-left: 0; } .num:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+  @media (max-width: 760px) {
+    .numbers .wrap { grid-template-columns: 1fr 1fr; }
+    .num { padding-left: var(--gutter); padding-right: 16px; }
+    .num:nth-child(3) { border-left: 0; } .num:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
 
-  /* ── sections ────────────────────────────── */
+  /* ── shared section head ─────────────────── */
   section.block { padding: clamp(72px, 12vh, 140px) 0 0; }
   .head { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: baseline; margin-bottom: clamp(32px, 5vh, 56px); }
   .head h2 { font: 400 clamp(30px, 3.6vw, 50px)/1.05 var(--serif); letter-spacing: -.025em; max-width: 17em; }
   .head h2 em { font-style: italic; font-weight: 300; }
   @media (max-width: 760px) { .head { grid-template-columns: 1fr; gap: 10px; } }
 
-  /* method */
-  .method { counter-reset: step; border-top: 1px solid var(--ink); padding: 0; }
-  .method li {
-    list-style: none; counter-increment: step;
-    display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px;
-    padding: 26px 0; border-bottom: 1px solid var(--rule); position: relative;
-    transition: background .25s, padding .25s;
-  }
-  .method li::before { content: "0" counter(step); font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); padding-top: 9px; }
-  .method li:hover { background: var(--paper-2); padding-left: 14px; padding-right: 14px; }
-  .method li:hover::before { color: var(--signal); }
-  .method h3 { font: 400 clamp(23px, 2.3vw, 31px)/1.12 var(--serif); letter-spacing: -.02em; }
-  .method p { color: var(--ink-2); font-size: 15.5px; padding-top: 5px; }
-  .method p b { color: var(--ink); font-weight: 500; }
-  .method .src { display: block; margin-top: 8px; color: var(--ink-3); }
-  @media (max-width: 760px) { .method li { grid-template-columns: 34px 1fr; } .method p { grid-column: 2; } }
+  /* ── method: pinned scene ────────────────── */
+  .scene { height: 540vh; position: relative; margin-top: clamp(40px, 8vh, 90px); }
+  .pin { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); display: flex; align-items: center; overflow: hidden; }
+  .pin .wrap { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .scene-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: clamp(18px, 4vh, 40px); }
+  .scene-head .count { color: var(--ink); white-space: nowrap; }
+  .scene-head .count b { color: var(--signal); font-weight: 500; }
+  .stage { position: relative; height: clamp(250px, 38vh, 340px); }
+  .step { position: absolute; inset: 0; opacity: 0; transform: translateY(34px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
+  .step.past { transform: translateY(-34px); }
+  .step.on { opacity: 1; transform: none; pointer-events: auto; }
+  .step h3 { font: 400 clamp(40px, 5.6vw, 84px)/.96 var(--serif); letter-spacing: -.035em; font-variation-settings: "opsz" 144; }
+  .step h3 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  .step p { color: var(--ink-2); margin-top: 20px; max-width: 28em; font-size: clamp(15.5px, 1.3vw, 18px); }
+  .step p b { color: var(--ink); font-weight: 500; }
+  .step .src { display: block; margin-top: 12px; color: var(--ink-3); }
+  .rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: clamp(16px, 3vh, 30px); max-width: 420px; }
+  .rail i { height: 3px; background: var(--rule); position: relative; overflow: hidden; border-radius: 2px; }
+  .rail i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
 
-  /* cases */
-  .cases { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
-  .case { background: var(--paper); padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 18px; position: relative; transition: background .25s; }
-  .case:hover { background: #faf7f1; }
-  .case .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .trace {
+    background: var(--ink); color: #e9e3d6; border-radius: 6px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+    box-shadow: 0 30px 60px -30px rgba(23,21,18,.55), 14px 14px 0 var(--paper-2);
+  }
+  .trace header { display: flex; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid #34302a; color: #8f887b; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .trace ol { padding: 12px 16px 10px; }
+  .trace li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding: 4px 0; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease); transition-delay: 0s; }
+  .trace li.on { opacity: 1; transform: none; transition-delay: calc(var(--k, 0) * 180ms); }
+  .trace .who { color: #8f887b; }
+  .trace .bad { color: #ff8a66; }
+  .trace .ok { color: #7fd3a0; }
+  .trace .draft { text-decoration: line-through; text-decoration-color: transparent; transition: color .4s, text-decoration-color .4s; }
+  .trace .draft.struck { color: #8f887b; text-decoration-color: #ff8a66; }
+  .trace footer { display: flex; justify-content: space-between; padding: 10px 16px 12px; border-top: 1px solid #34302a; color: #8f887b; font-size: 11px; }
+  .trace footer b { color: #e9e3d6; font-weight: 400; }
+  @media (max-width: 900px) {
+    .pin { align-items: flex-start; padding-top: 18px; }
+    .pin .wrap { grid-template-columns: 1fr; gap: 14px; }
+    .stage { height: 205px; }
+    .step h3 { font-size: 34px; }
+    .step p { margin-top: 10px; font-size: 14.5px; }
+    .rail { margin-top: 8px; }
+    .trace { font-size: 10.5px; box-shadow: none; }
+    .trace li { grid-template-columns: 54px 1fr; gap: 8px; padding: 2px 0; }
+    .trace ol { padding: 8px 12px; } .trace header, .trace footer { padding: 7px 12px; font-size: 10px; }
+  }
+
+  /* ── work: stacking deck ─────────────────── */
+  .deck { display: grid; gap: 18px; padding-bottom: 6vh; }
+  .case {
+    position: sticky; top: calc(var(--bar) + 22px + var(--i) * 18px);
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 8px;
+    padding: clamp(22px, 3vw, 44px);
+    display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 64px);
+    min-height: min(560px, calc(100svh - var(--bar) - 120px));
+    transform-origin: 50% 0; will-change: transform;
+    box-shadow: 0 -18px 40px -30px rgba(23,21,18,.35);
+  }
+  .case:nth-child(even) { background: #faf7f1; }
+  .case .left { display: flex; flex-direction: column; gap: 14px; }
   .case .tag { color: var(--pass); }
   .case .tag::before { content: "✓ "; }
-  .case h3 { font: 400 clamp(26px, 2.6vw, 36px)/1.08 var(--serif); letter-spacing: -.02em; }
-  .case h3 small { display: block; font: 400 15px/1.4 var(--sans); color: var(--ink-2); letter-spacing: 0; margin-top: 8px; }
-  .case .big { font: 300 clamp(54px, 6.4vw, 92px)/.9 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; color: var(--signal); }
-  .case .big span { font: 400 14px/1.3 var(--sans); letter-spacing: 0; color: var(--ink-2); display: block; margin-top: 12px; max-width: 22em; }
-  .case ul { list-style: none; padding: 0; font-size: 15px; color: var(--ink-2); border-top: 1px solid var(--rule); }
-  .case li { padding: 9px 0 9px 20px; border-bottom: 1px solid var(--rule); position: relative; }
-  .case li::before { content: "→"; position: absolute; left: 0; color: var(--ink-3); font-family: var(--mono); font-size: 12px; top: 11px; }
-  .case .stack { margin-top: auto; color: var(--ink-3); }
-  .case .stack a { color: var(--ink); margin-left: 8px; }
-  @media (max-width: 820px) { .cases { grid-template-columns: 1fr; } }
-  .also { margin-top: 22px; color: var(--ink-2); font-size: 15px; max-width: 62em; }
+  .case h3 { font: 400 clamp(30px, 3.4vw, 48px)/1.02 var(--serif); letter-spacing: -.025em; }
+  .case h3 small { display: block; font: 400 15.5px/1.4 var(--sans); color: var(--ink-2); letter-spacing: 0; margin-top: 10px; max-width: 24em; }
+  .case .big { font: 300 clamp(64px, 9vw, 132px)/.86 var(--serif); letter-spacing: -.05em; font-variation-settings: "opsz" 144; color: var(--signal); margin-top: auto; }
+  .case .big span { font: 400 14.5px/1.35 var(--sans); letter-spacing: 0; color: var(--ink-2); display: block; margin-top: 14px; max-width: 24em; }
+  .case .right { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+  .case ul { font-size: 15.5px; color: var(--ink-2); border-top: 1px solid var(--rule); }
+  .case li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--rule); position: relative; }
+  .case li::before { content: "→"; position: absolute; left: 0; color: var(--ink-3); font-family: var(--mono); font-size: 12px; top: 14px; }
+  .case .stack { color: var(--ink-3); }
+  .case .stack a { color: var(--ink); margin-left: 8px; white-space: nowrap; }
+  @media (max-width: 820px) {
+    .case { position: relative; top: auto; grid-template-columns: 1fr; min-height: 0; box-shadow: none; }
+    .case .big { margin-top: 6px; }
+  }
+  .also { margin-top: 26px; color: var(--ink-2); font-size: 15px; max-width: 62em; }
 
-  /* experience */
-  .xp { border-top: 1px solid var(--ink); padding: 0; }
-  .xp li { list-style: none; display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  /* ── experience: drawn timeline ──────────── */
+  .xp { position: relative; padding-left: 34px; }
+  .xp::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--rule); }
+  .xp .line { position: absolute; left: 4px; top: 8px; bottom: 8px; width: 3px; background: var(--signal); transform-origin: 50% 0; transform: scaleY(var(--t, 0)); border-radius: 2px; }
+  .xp li { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); align-items: baseline; position: relative; opacity: .28; transition: opacity .5s var(--ease); }
+  .xp li.lit { opacity: 1; }
+  .xp li::before { content: ""; position: absolute; left: -34px; top: 30px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink-3); transition: background .3s, border-color .3s, transform .3s; }
+  .xp li.lit::before { background: var(--signal); border-color: var(--signal); transform: scale(1.15); }
   .xp .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
   .xp h3 { font: 500 17px/1.3 var(--sans); }
   .xp h3 span { display: block; font-weight: 400; color: var(--ink-2); font-size: 15px; }
   .xp p { color: var(--ink-2); font-size: 15.5px; }
   @media (max-width: 760px) { .xp li { grid-template-columns: 1fr; gap: 4px; } }
 
-  /* stack */
-  .stackgrid { display: grid; grid-template-columns: 200px 1fr; row-gap: 0; border-top: 1px solid var(--ink); }
+  /* ── stack ───────────────────────────────── */
+  .stackgrid { display: grid; grid-template-columns: 200px 1fr; border-top: 1px solid var(--ink); }
   .stackgrid dt, .stackgrid dd { padding: 16px 0; border-bottom: 1px solid var(--rule); }
   .stackgrid dt { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); padding-top: 19px; }
   .stackgrid dd { font-size: 16px; }
   .stackgrid dd i { font-style: normal; color: var(--rule); margin: 0 8px; }
   @media (max-width: 760px) { .stackgrid { grid-template-columns: 1fr; } .stackgrid dt { border: 0; padding-bottom: 0; } .stackgrid dd { padding-top: 4px; } }
 
-  /* contact */
-  .contact { margin-top: clamp(80px, 14vh, 160px); background: var(--ink); color: var(--paper); padding: clamp(64px, 11vh, 130px) 0 34px; }
+  /* ── contact: ink floods in ──────────────── */
+  .contact-zone { margin-top: clamp(80px, 14vh, 160px); position: relative; }
+  .contact { background: var(--ink); color: var(--paper); padding: clamp(90px, 16vh, 180px) 0 34px; clip-path: circle(var(--r, 150%) at 50% 100%); }
   .contact .label { color: #8f887b; }
-  .contact h2 { font: 400 clamp(40px, 7vw, 104px)/.98 var(--serif); letter-spacing: -.035em; font-variation-settings: "opsz" 144; margin: 20px 0 34px; max-width: 12em; }
+  .contact h2 { font: 400 clamp(44px, 8vw, 124px)/.95 var(--serif); letter-spacing: -.04em; font-variation-settings: "opsz" 144; margin: 20px 0 34px; max-width: 11em; }
   .contact h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
   .contact p { color: #b9b2a4; max-width: 36em; font-size: 18px; }
   .btn { display: inline-flex; gap: 12px; align-items: center; margin-top: 36px; background: var(--signal); color: var(--ink); text-decoration: none; padding: 16px 24px; border-radius: 4px; font-weight: 600; transition: transform .2s, background .2s; }
@@ -196,14 +242,26 @@
   .btn:hover span { transform: translateX(4px); }
   .fine { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: clamp(60px, 10vh, 110px); padding-top: 18px; border-top: 1px solid #34302a; color: #8f887b; }
 
-  /* reveal */
-  .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  /* ── reveal ──────────────────────────────── */
+  .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
   .rv.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .rv, .trace li { opacity: 1 !important; transform: none !important; transition: none; }
-    .dot, .steps a.now::before { animation: none; }
-    html { scroll-behavior: auto; }
-  }
+
+  /* ── static mode (reduced motion) ────────── */
+  html.static { scroll-behavior: auto; }
+  html.static .rv, html.static .fade { opacity: 1; transform: none; animation: none; transition: none; }
+  html.static .hero h1 .w > span { transform: none; animation: none; }
+  html.static .scene { height: auto; padding: 60px 0; }
+  html.static .pin { position: static; height: auto; overflow: visible; }
+  html.static .pin .wrap { align-items: start; }
+  html.static .stage { height: auto; display: grid; gap: 34px; }
+  html.static .step { position: static; opacity: 1; transform: none; transition: none; pointer-events: auto; }
+  html.static .step h3 { font-size: clamp(28px, 3vw, 40px); }
+  html.static .rail, html.static .scene-head .count, html.static .cue { display: none; }
+  html.static .trace li { opacity: 1; transform: none; transition: none; }
+  html.static .case { position: relative; top: auto; transform: none !important; }
+  html.static .xp li { opacity: 1; }
+  html.static .contact { clip-path: none; }
+  html.static .dot, html.static .nav a.now::before { animation: none; }
 </style>
 </head>
 <body>
@@ -211,7 +269,7 @@
 <nav class="runbar" aria-label="Sections">
   <div class="wrap">
     <span class="name">miguel-cano <i>/ run #2026</i></span>
-    <div class="steps">
+    <div class="nav">
       <a href="#top" data-s="top">intro</a>
       <a href="#method" data-s="method">method</a>
       <a href="#work" data-s="work">work</a>
@@ -221,117 +279,153 @@
     </div>
     <a class="cta" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
   </div>
+  <div class="progress" id="progress"></div>
 </nav>
 
 <header class="hero" id="top" data-sec>
-  <div class="wrap">
-    <div>
-      <p class="label rv">Senior Software Engineer · AI agents in production</p>
-      <h1 class="rv">I build AI agents that <em>don't make things up.</em></h1>
-      <p class="lede rv">I'm Miguel Cano. For 20+ years I've shipped web products, most of them remotely with US teams. Today I build the part of an AI feature that has to hold: <strong>scoped tools, output checked by code, evals that gate every change, and a bill that stays capped.</strong></p>
-      <div class="avail mono rv">
+  <div class="wrap hero-in" id="heroIn">
+    <p class="label fade" style="--d:.1s">Senior Software Engineer · AI agents in production</p>
+    <h1 aria-label="I build AI agents that don't make things up.">
+      <span class="w" style="--n:0"><span>I</span></span>
+      <span class="w" style="--n:1"><span>build</span></span>
+      <span class="w" style="--n:2"><span>AI</span></span>
+      <span class="w" style="--n:3"><span>agents</span></span>
+      <span class="w" style="--n:4"><span>that</span></span>
+      <em><span class="w" style="--n:6"><span>don't</span></span>
+      <span class="w" style="--n:7"><span>make</span></span>
+      <span class="w" style="--n:8"><span>things</span></span>
+      <span class="w" style="--n:9"><span>up.</span></span></em>
+    </h1>
+    <div class="hero-foot">
+      <p class="lede fade" style="--d:.9s">I'm Miguel Cano. For 20+ years I've shipped web products, most of them remotely with US teams. Today I build the part of an AI feature that has to hold: <strong>scoped tools, output checked by code, evals that gate every change, and a bill that stays capped.</strong></p>
+      <div class="avail mono fade" style="--d:1.05s">
         <span><span class="dot"></span>Open to senior remote roles · contract or full-time</span>
         <span class="clocks" aria-label="Current time">
           <span>Bogotá <b id="c-bog">--:--</b></span>
           <span>New York <b id="c-ny">--:--</b></span>
           <span>San Francisco <b id="c-sf">--:--</b></span>
         </span>
+        <span class="cue"><i></i>scroll to run one reply through the pipeline</span>
       </div>
     </div>
-
-    <figure class="trace rv" aria-label="Illustration of an agent reply being verified before it is sent">
-      <header><span>agent trace · illustration</span><span>verify step</span></header>
-      <ol id="trace">
-        <li><span class="who">buyer</span><span>Is the apartment still $180k? Can I visit Saturday?</span></li>
-        <li><span class="who">agent</span><span>get_listing(id) → price 195,000 · visits Mon–Fri</span></li>
-        <li><span class="who">draft</span><span><s>"Yes, $180k. See you Saturday!"</s></span></li>
-        <li><span class="who">verifier</span><span class="bad">✕ price not in tool output<br>✕ promise not allowed · blocked</span></li>
-        <li><span class="who">agent</span><span>"It's listed at $195,000. Visits run Mon–Fri. Want me to ask for Friday?"</span></li>
-        <li><span class="who">verifier</span><span class="ok">✓ every fact traced to a tool result · sent</span></li>
-        <li><span class="who">eval</span><span class="ok">✓ case added to the suite that runs before every push</span></li>
-      </ol>
-      <footer><span>How the Qerty agent handles a reply</span><button id="replay" type="button">replay</button></footer>
-    </figure>
   </div>
 </header>
 
 <div class="numbers">
   <div class="wrap">
-    <div class="num rv"><b>300<sup>+</sup></b><span>role-scoped tools behind one assistant, with confirmation tokens on every write</span></div>
-    <div class="num rv"><b>86<sup>%</sup></b><span>lower AI cost on that assistant after prompt caching</span></div>
-    <div class="num rv"><b>4</b><span>products with eval suites, LLM judges and regression checks</span></div>
-    <div class="num rv"><b>13<sup>×</sup></b><span>faster p95 on a results endpoint: 4,558 ms down to 342 ms</span></div>
+    <div class="num rv"><b><span data-count="300">300</span><sup>+</sup></b><span>role-scoped tools behind one assistant, with confirmation tokens on every write</span></div>
+    <div class="num rv"><b><span data-count="86">86</span><sup>%</sup></b><span>lower AI cost on that assistant after prompt caching</span></div>
+    <div class="num rv"><b><span data-count="4">4</span></b><span>products with eval suites, LLM judges and regression checks</span></div>
+    <div class="num rv"><b><span data-count="13">13</span><sup>×</sup></b><span>faster p95 on a results endpoint: 4,558 ms down to 342 ms</span></div>
   </div>
 </div>
 
-<section class="block" id="method" data-sec>
-  <div class="wrap">
-    <div class="head rv"><span class="label">Method</span><h2>Five things I do before an agent <em>talks to a customer.</em></h2></div>
-    <ol class="method">
-      <li class="rv"><h3>Scope the tools</h3><p>Each role sees only the tools it may use, and the model searches for tools instead of carrying all of them. <b>300+ tools, one assistant.</b><span class="src mono">Widdo</span></p></li>
-      <li class="rv"><h3>Propose, never write</h3><p>The agent drafts the change; a person confirms it with a one-time token and can undo it. <b>~55 propose-and-confirm tools.</b><span class="src mono">Kalma · Widdo</span></p></li>
-      <li class="rv"><h3>Verify in code</h3><p>Replies come back as JSON under a schema. A verifier blocks any price, phone, link or promise that no tool returned.<span class="src mono">Qerty</span></p></li>
-      <li class="rv"><h3>Gate with evals</h3><p>Suites of 40 to 250 cases, red-team and prompt-injection included, scored by an LLM judge and compared against a baseline in CI. <b>45 of 45 passing</b> on one.<span class="src mono">Kalma · Widdo · Qerty</span></p></li>
-      <li class="rv"><h3>Cap the bill</h3><p>Monthly spend caps that fail closed, provider failover, prompt caching, and model choice by A/B run. <b>$0.0013 per conversation</b> on one assistant.<span class="src mono">Kalma · Qerty · Widdo</span></p></li>
-    </ol>
+<section class="scene" id="method" data-sec aria-label="Method">
+  <div class="pin">
+    <div class="wrap">
+      <div>
+        <div class="scene-head"><span class="label">Method · before an agent talks to a customer</span><span class="mono count"><b id="stepNo">01</b> / 05</span></div>
+        <div class="stage" id="stage">
+          <article class="step on"><h3>Scope <em>the tools.</em></h3><p>Each role sees only the tools it may use, and the model searches for tools instead of carrying all of them. <b>300+ tools, one assistant.</b><span class="src mono">Widdo</span></p></article>
+          <article class="step"><h3>Propose, <em>never write.</em></h3><p>The agent drafts the change. A person confirms it with a one-time token and can undo it. <b>~55 propose-and-confirm tools.</b><span class="src mono">Kalma · Widdo</span></p></article>
+          <article class="step"><h3>Verify <em>in code.</em></h3><p>Replies come back as JSON under a schema. A verifier blocks any price, phone, link or promise that no tool returned.<span class="src mono">Qerty</span></p></article>
+          <article class="step"><h3>Gate <em>with evals.</em></h3><p>Suites of 40 to 250 cases, red-team and prompt injection included, scored by an LLM judge and compared against a baseline in CI. <b>45 of 45 passing</b> on one.<span class="src mono">Kalma · Widdo · Qerty</span></p></article>
+          <article class="step"><h3>Cap <em>the bill.</em></h3><p>Monthly spend caps that fail closed, provider failover, prompt caching, and model choice by A/B run. <b>$0.0013 per conversation</b> on one assistant.<span class="src mono">Kalma · Qerty · Widdo</span></p></article>
+        </div>
+        <div class="rail" id="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <figure class="trace" aria-label="Illustration: one reply moving through the five steps">
+        <header><span>agent trace · illustration</span><span id="traceStage">scope</span></header>
+        <ol id="trace">
+          <li data-at="0" style="--k:0"><span class="who">buyer</span><span>Is the apartment still $180k? Can I visit Saturday?</span></li>
+          <li data-at="0" style="--k:1"><span class="who">tools</span><span>role: buyer · only listing tools in scope</span></li>
+          <li data-at="0" style="--k:2"><span class="who">agent</span><span>get_listing(id) → price 195,000 · visits Mon–Fri</span></li>
+          <li data-at="1" style="--k:0"><span class="who">draft</span><span class="draft" id="draft">"Yes, $180k. See you Saturday!"</span></li>
+          <li data-at="1" style="--k:1"><span class="who">write</span><span>book_visit(Sat) → held, needs a confirmation token</span></li>
+          <li data-at="2" style="--k:0"><span class="who">verifier</span><span class="bad">✕ price not in tool output<br>✕ promise not allowed · blocked</span></li>
+          <li data-at="2" style="--k:1"><span class="who">agent</span><span>"It's listed at $195,000. Visits run Mon–Fri. Want me to ask for Friday?"</span></li>
+          <li data-at="2" style="--k:2"><span class="who">verifier</span><span class="ok">✓ every fact traced to a tool result · sent</span></li>
+          <li data-at="3" style="--k:0"><span class="who">eval</span><span class="ok">✓ case added · suite re-run · baseline held</span></li>
+          <li data-at="4" style="--k:0"><span class="who">cost</span><span class="ok">✓ prompt cached · monthly cap not reached</span></li>
+        </ol>
+        <footer><span>the pattern behind Qerty, Kalma and Widdo</span><span>step <b id="traceNo">1</b>/5</span></footer>
+      </figure>
+    </div>
   </div>
 </section>
 
 <section class="block" id="work" data-sec>
   <div class="wrap">
     <div class="head rv"><span class="label">Work</span><h2>Four systems, <em>with the numbers.</em></h2></div>
-    <div class="cases">
+    <div class="deck" id="deck">
 
-      <article class="case rv">
-        <div class="top"><span class="label">Side project · live</span><span class="mono tag">17 eval suites</span></div>
-        <h3>Widdo<small>Sports-club management with an AI assistant, used by 9 clubs</small></h3>
-        <p class="big">86%<span>lower AI cost after prompt caching, with per-club spend caps on top</span></p>
-        <ul>
-          <li>300+ role-scoped tools with tool search and streaming</li>
-          <li>One-time confirmation tokens for writes; PII minimization and name aliasing for minors</li>
-          <li>~250 eval cases plus a nightly LLM judge over real conversations</li>
-          <li>Stripe subscriptions in 7 markets, iOS app on the App Store, 9,600+ backend tests</li>
-        </ul>
-        <p class="stack mono">Laravel · MySQL · Redis · React · Flutter · Claude API <a href="https://widdo.co" target="_blank" rel="noopener">widdo.co ↗</a></p>
+      <article class="case" style="--i:0">
+        <div class="left">
+          <div class="label">01 · Side project · live</div>
+          <h3>Widdo<small>Sports-club management with an AI assistant, used by 9 clubs</small></h3>
+          <p class="big">86%<span>lower AI cost after prompt caching, with per-club spend caps on top</span></p>
+        </div>
+        <div class="right">
+          <ul>
+            <li>300+ role-scoped tools with tool search and streaming</li>
+            <li>One-time confirmation tokens for writes; PII minimization and name aliasing for minors</li>
+            <li>17 eval suites, ~250 cases, plus a nightly LLM judge over real conversations</li>
+            <li>Stripe subscriptions in 7 markets, iOS app on the App Store, 9,600+ backend tests</li>
+          </ul>
+          <p class="stack mono"><span class="tag">17 eval suites</span><br>Laravel · MySQL · Redis · React · Flutter · Claude API <a href="https://widdo.co" target="_blank" rel="noopener">widdo.co ↗</a></p>
+        </div>
       </article>
 
-      <article class="case rv">
-        <div class="top"><span class="label">Side project · live</span><span class="mono tag">verified output</span></div>
-        <h3>Qerty<small>Real-estate listings answered by an AI agent</small></h3>
-        <p class="big">43<span>eval cases with an LLM judge run before every push; a code verifier blocks invented prices, phones and links</span></p>
-        <ul>
-          <li>JSON-schema output, verified before it is sent</li>
-          <li>Provider failover and a monthly spend cap that fails closed</li>
-          <li>130+ row-level-security policies, 1,800+ tests</li>
-          <li>LCP from 9.6 s to under 2.1 s; Lighthouse 92–99 on mobile</li>
-        </ul>
-        <p class="stack mono">TypeScript · Next.js 15 · Supabase · Vercel · Claude API <a href="https://qerty.lat" target="_blank" rel="noopener">qerty.lat ↗</a></p>
+      <article class="case" style="--i:1">
+        <div class="left">
+          <div class="label">02 · Side project · live</div>
+          <h3>Qerty<small>Real-estate listings answered by an AI agent</small></h3>
+          <p class="big">43<span>eval cases with an LLM judge run before every push; a code verifier blocks invented prices, phones and links</span></p>
+        </div>
+        <div class="right">
+          <ul>
+            <li>JSON-schema output, verified before it is sent</li>
+            <li>Provider failover and a monthly spend cap that fails closed</li>
+            <li>130+ row-level-security policies, 1,800+ tests</li>
+            <li>LCP from 9.6 s to under 2.1 s; Lighthouse 92–99 on mobile</li>
+          </ul>
+          <p class="stack mono"><span class="tag">verified output</span><br>TypeScript · Next.js 15 · Supabase · Vercel · Claude API <a href="https://qerty.lat" target="_blank" rel="noopener">qerty.lat ↗</a></p>
+        </div>
       </article>
 
-      <article class="case rv">
-        <div class="top"><span class="label">Side project · live</span><span class="mono tag">regression check in CI</span></div>
-        <h3>Kalma<small>Personal-finance assistant, installable as a PWA</small></h3>
-        <p class="big">45/45<span>eval cases passing, prompt injection included, at $0.0013 per conversation and 3.2 s median</span></p>
-        <ul>
-          <li>~55 tools that only propose; the user confirms and can undo</li>
-          <li>Baseline comparison on every change in GitHub Actions</li>
-          <li>Long-term memory encrypted with AES-256-GCM</li>
-          <li>Voice input, PDF and receipt reading</li>
-        </ul>
-        <p class="stack mono">TypeScript · Next.js · Supabase · Claude API · Whisper</p>
+      <article class="case" style="--i:2">
+        <div class="left">
+          <div class="label">03 · Side project · live</div>
+          <h3>Kalma<small>Personal-finance assistant, installable as a PWA</small></h3>
+          <p class="big">45/45<span>eval cases passing, prompt injection included, at $0.0013 per conversation and 3.2 s median</span></p>
+        </div>
+        <div class="right">
+          <ul>
+            <li>~55 tools that only propose; the user confirms and can undo</li>
+            <li>Baseline comparison on every change in GitHub Actions</li>
+            <li>Long-term memory encrypted with AES-256-GCM</li>
+            <li>Voice input, PDF and receipt reading</li>
+          </ul>
+          <p class="stack mono"><span class="tag">regression check in CI</span><br>TypeScript · Next.js · Supabase · Claude API · Whisper</p>
+        </div>
       </article>
 
-      <article class="case rv">
-        <div class="top"><span class="label">Client work</span><span class="mono tag">429 Python tests</span></div>
-        <h3>Egoscope<small>AI SaaS for YouTube content strategy</small></h3>
-        <p class="big">200+<span>API routes on a Python backend with background workers and vector search</span></p>
-        <ul>
-          <li>FastAPI and SQLAlchemy on PostgreSQL with pgvector; Celery and Redis workers</li>
-          <li>One LLM provider layer over OpenAI and Gemini, with model selection</li>
-          <li>Pipelines over the YouTube APIs: topics, formats, schedules, engagement</li>
-          <li>Stripe billing and a typed React front end</li>
-        </ul>
-        <p class="stack mono">Python · FastAPI · PostgreSQL · pgvector · Celery · React · TypeScript</p>
+      <article class="case" style="--i:3">
+        <div class="left">
+          <div class="label">04 · Client work</div>
+          <h3>Egoscope<small>AI SaaS for YouTube content strategy</small></h3>
+          <p class="big">200+<span>API routes on a Python backend with background workers and vector search</span></p>
+        </div>
+        <div class="right">
+          <ul>
+            <li>FastAPI and SQLAlchemy on PostgreSQL with pgvector; Celery and Redis workers</li>
+            <li>One LLM provider layer over OpenAI and Gemini, with model selection</li>
+            <li>Pipelines over the YouTube APIs: topics, formats, schedules, engagement</li>
+            <li>Stripe billing and a typed React front end</li>
+          </ul>
+          <p class="stack mono"><span class="tag">429 Python tests</span><br>Python · FastAPI · PostgreSQL · pgvector · Celery · React · TypeScript</p>
+        </div>
       </article>
 
     </div>
@@ -342,12 +436,13 @@
 <section class="block" id="experience" data-sec>
   <div class="wrap">
     <div class="head rv"><span class="label">Experience</span><h2>Twenty years of software <em>underneath the agents.</em></h2></div>
-    <ol class="xp">
-      <li class="rv"><span class="when">2023 — now · US · contract</span><h3>Cultivate<span>Senior Full Stack Engineer</span></h3><p>B2B SaaS used by 20,000+ people across 100+ enterprise clients. Top contributor to the main codebase by commits. Built the data-retention system that purges recipient personal data, moved invoices to S3 with presigned URLs, carried the Laravel 10 upgrade.</p></li>
-      <li class="rv"><span class="when">2025 · client work</span><h3>Egoscope<span>Full Stack Developer &amp; AI Engineer</span></h3><p>Python backend, LLM provider layer, embeddings and data pipelines for an AI product aimed at YouTube creators.</p></li>
-      <li class="rv"><span class="when">contract</span><h3>Cambiatuseuros<span>Senior Full Stack Engineer</span></h3><p>Cross-border payments, KYC/AML onboarding, and a Vue to React migration.</p></li>
-      <li class="rv"><span class="when">Tampa, FL</span><h3>Symphonic Distribution<span>Senior Software Developer</span></h3><p>Audio pipeline delivering releases to Spotify, Apple Music and 20+ platforms. Node.js, TypeScript, PostgreSQL, AWS.</p></li>
-      <li class="rv"><span class="when">2003 — 2021</span><h3>Weddo<span>Independent Senior Software Engineer</span></h3><p>Eighteen years building and running web products for clients, end to end.</p></li>
+    <ol class="xp" id="xp">
+      <span class="line" aria-hidden="true"></span>
+      <li><span class="when">2023 — now · US · contract</span><h3>Cultivate<span>Senior Full Stack Engineer</span></h3><p>B2B SaaS used by 20,000+ people across 100+ enterprise clients. Top contributor to the main codebase by commits. Built the data-retention system that purges recipient personal data, moved invoices to S3 with presigned URLs, carried the Laravel 10 upgrade.</p></li>
+      <li><span class="when">2025 · client work</span><h3>Egoscope<span>Full Stack Developer &amp; AI Engineer</span></h3><p>Python backend, LLM provider layer, embeddings and data pipelines for an AI product aimed at YouTube creators.</p></li>
+      <li><span class="when">contract</span><h3>Cambiatuseuros<span>Senior Full Stack Engineer</span></h3><p>Cross-border payments, KYC/AML onboarding, and a Vue to React migration.</p></li>
+      <li><span class="when">Tampa, FL</span><h3>Symphonic Distribution<span>Senior Software Developer</span></h3><p>Audio pipeline delivering releases to Spotify, Apple Music and 20+ platforms. Node.js, TypeScript, PostgreSQL, AWS.</p></li>
+      <li><span class="when">2003 — 2021</span><h3>Weddo<span>Independent Senior Software Engineer</span></h3><p>Eighteen years building and running web products for clients, end to end.</p></li>
     </ol>
   </div>
 </section>
@@ -365,64 +460,119 @@
   </div>
 </section>
 
-<footer class="contact" id="contact" data-sec>
-  <div class="wrap">
-    <span class="label">Contact</span>
-    <h2>Need an agent that <em>holds up?</em></h2>
-    <p>I'm open to senior remote roles with US companies, contract or full-time. I work from Colombia on GMT-5, so my day overlaps fully with US time zones.</p>
-    <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn <span>→</span></a>
-    <div class="fine mono"><span>Miguel Cano · Colombia · GMT-5</span><span>Plain HTML and CSS. No tracking.</span></div>
-  </div>
-</footer>
+<div class="contact-zone" id="contact" data-sec>
+  <footer class="contact" id="contactInk">
+    <div class="wrap">
+      <span class="label">Contact</span>
+      <h2>Need an agent that <em>holds up?</em></h2>
+      <p>I'm open to senior remote roles with US companies, contract or full-time. I work from Colombia on GMT-5, so my day overlaps fully with US time zones.</p>
+      <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn <span>→</span></a>
+      <div class="fine mono"><span>Miguel Cano · Colombia · GMT-5</span><span>Plain HTML and CSS. No tracking.</span></div>
+    </div>
+  </footer>
+</div>
 
 <script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const isStatic = matchMedia("(prefers-reduced-motion: reduce)").matches || location.search.includes("static");
+  if (isStatic) document.documentElement.classList.add("static");
+
   // Live clocks
   const zones = { "c-bog": "America/Bogota", "c-ny": "America/New_York", "c-sf": "America/Los_Angeles" };
   function tick() {
     const now = new Date();
     for (const [id, tz] of Object.entries(zones)) {
-      document.getElementById(id).textContent =
-        now.toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+      $("#" + id).textContent = now.toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
     }
   }
   tick(); setInterval(tick, 20000);
 
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Agent trace playback
-  const lines = [...document.querySelectorAll("#trace li")];
-  let timers = [];
-  function play() {
-    timers.forEach(clearTimeout); timers = [];
-    if (reduce) { lines.forEach(l => l.classList.add("on")); return; }
-    lines.forEach(l => l.classList.remove("on"));
-    const gaps = [400, 1100, 1000, 1100, 1500, 1100, 900];
-    let t = 0;
-    lines.forEach((l, i) => { t += gaps[i]; timers.push(setTimeout(() => l.classList.add("on"), t)); });
-  }
-  document.getElementById("replay").addEventListener("click", play);
-  play();
-
-  // Scroll reveal
+  // Reveal on enter + number count-up
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".rv").forEach((el, i) => {
-    el.style.transitionDelay = (el.closest(".hero") ? i * 90 : 0) + "ms";
-    io.observe(el);
-  });
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in"); io.unobserve(e.target);
+    const n = $("[data-count]", e.target);
+    if (n && !isStatic) {
+      const to = +n.dataset.count, t0 = performance.now(), dur = 1100;
+      (function step(t) {
+        const k = clamp((t - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+        n.textContent = Math.round(to * eased);
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+  }), { threshold: 0.15 });
+  $$(".rv").forEach(el => io.observe(el));
 
-  // Run bar: sections become "done" as you pass them
-  const links = [...document.querySelectorAll(".steps a")];
-  const secs = [...document.querySelectorAll("[data-sec]")];
-  function mark() {
-    const y = scrollY + innerHeight * 0.4;
+  // Scroll-driven scenes
+  const heroIn = $("#heroIn"), progress = $("#progress");
+  const scene = $("#method"), steps = $$(".step"), lines = $$("#trace li"), rail = $$("#rail i");
+  const stepNo = $("#stepNo"), traceNo = $("#traceNo"), traceStage = $("#traceStage"), draft = $("#draft");
+  const stageNames = ["scope", "propose", "verify", "evals", "spend"];
+  const cases = $$(".case"), xp = $("#xp"), xpItems = $$("#xp li"), ink = $("#contactInk"), zone = $("#contact");
+  const navLinks = $$(".nav a"), secs = $$("[data-sec]");
+  let lastIdx = -1;
+
+  function frame() {
+    const y = scrollY, vh = innerHeight;
+    progress.style.setProperty("--p", clamp(y / (document.documentElement.scrollHeight - vh)));
+
+    // nav state
     let cur = 0;
-    secs.forEach((s, i) => { if (s.offsetTop <= y) cur = i; });
-    if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = secs.length - 1;
-    links.forEach((a, i) => { a.classList.toggle("done", i < cur); a.classList.toggle("now", i === cur); });
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= vh * 0.4) cur = i; });
+    if (vh + y >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+    navLinks.forEach((a, i) => { a.classList.toggle("done", i < cur); a.classList.toggle("now", i === cur); });
+
+    if (isStatic) return;
+
+    // hero drifts away
+    const hp = clamp(y / (vh * 0.9));
+    heroIn.style.transform = `translateY(${hp * 70}px) scale(${1 - hp * 0.04})`;
+    heroIn.style.opacity = 1 - hp * 0.85;
+
+    // method: pinned, step by step
+    const r = scene.getBoundingClientRect();
+    const sp = clamp(-r.top / (r.height - vh));
+    const f = sp * 5, idx = Math.min(4, Math.floor(f));
+    rail.forEach((el, i) => el.style.setProperty("--f", clamp(f - i)));
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      steps.forEach((s, i) => { s.classList.toggle("on", i === idx); s.classList.toggle("past", i < idx); });
+      lines.forEach(l => l.classList.toggle("on", +l.dataset.at <= idx));
+      draft.classList.toggle("struck", idx >= 2);
+      stepNo.textContent = "0" + (idx + 1); traceNo.textContent = idx + 1; traceStage.textContent = stageNames[idx];
+    }
+
+    // work: cards stack and settle back
+    if (innerWidth > 820) {
+      cases.forEach((c, i) => {
+        const next = cases[i + 1];
+        if (!next) { c.style.transform = ""; return; }
+        const gap = next.getBoundingClientRect().top - c.getBoundingClientRect().top;
+        const k = clamp(1 - gap / (c.offsetHeight * 0.9));
+        c.style.transform = `scale(${1 - k * 0.045})`;
+        c.style.filter = `brightness(${1 - k * 0.06})`;
+      });
+    } else cases.forEach(c => { c.style.transform = ""; c.style.filter = ""; });
+
+    // experience: line draws, rows light up
+    const xr = xp.getBoundingClientRect();
+    const t = clamp((vh * 0.62 - xr.top) / xr.height);
+    xp.style.setProperty("--t", t);
+    xpItems.forEach(li => li.classList.toggle("lit", li.getBoundingClientRect().top < vh * 0.66));
+
+    // contact: ink floods in from the bottom
+    const zr = zone.getBoundingClientRect();
+    const cp = clamp((vh - zr.top) / (vh * 0.85));
+    ink.style.setProperty("--r", (cp * cp * 150) + "%");
   }
-  addEventListener("scroll", mark, { passive: true }); mark();
+
+  let queued = false;
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  frame();
 </script>
 </body>
 </html>
