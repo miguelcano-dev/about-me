@@ -10,28 +10,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js"); try { const t = localStorage.getItem("g-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
+  @property --bg { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --bg-2 { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --line { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --text { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --dim { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --mute { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --signal { syntax: "<color>"; inherits: true; initial-value: #888; }
+  @property --pass { syntax: "<color>"; inherits: true; initial-value: #888; }
   :root, [data-theme="ember"] {
-    --bg: #0f1a17; --bg-2: #15231f; --line: #263932; --text: #e6ede8; --dim: #9db0a8; --mute: #6b8178;
+    --bg: #0f1a17; --bg-2: #15231f; --line: #263932; --text: #e6ede8; --dim: #9db0a8; --mute: #7b9188;
     --signal: #ffb54a; --on-signal: #1c1407; --pass: #7fd3a0; --bad: #ff8a66;
     --ink-rgb: 230,237,232; --signal-rgb: 255,181,74; --panel: #09110f;
   }
   [data-theme="ion"] {
-    --bg: #07090f; --bg-2: #0e1320; --line: #1d2638; --text: #e9eefb; --dim: #9aa6c2; --mute: #66728f;
+    --bg: #07090f; --bg-2: #0e1320; --line: #1d2638; --text: #e9eefb; --dim: #9aa6c2; --mute: #7683a3;
     --signal: #7cf5d0; --on-signal: #04130f; --pass: #7cf5d0; --bad: #ff6b8b;
     --ink-rgb: 233,238,251; --signal-rgb: 124,245,208; --panel: #03050a;
   }
   [data-theme="paper"] {
-    --bg: #f3efe6; --bg-2: #ebe5d8; --line: #d3cab7; --text: #1a1814; --dim: #554f44; --mute: #857d6e;
+    --bg: #f3efe6; --bg-2: #ebe5d8; --line: #d3cab7; --text: #1a1814; --dim: #554f44; --mute: #716959;
     --signal: #e0421a; --on-signal: #fff6ef; --pass: #1e7a4c; --bad: #c2271a;
     --ink-rgb: 26,24,20; --signal-rgb: 224,66,26; --panel: #171512;
   }
+  /* each section sets the mood: deep for the method, light for the projects */
+  [data-theme="ember"][data-tone="deep"] { --bg: #040706; --bg-2: #0a1110; --line: #1c2a26; --panel: #0c1512; }
+  [data-theme="ion"][data-tone="deep"] { --bg: #010205; --bg-2: #070b14; --line: #172033; --panel: #0a101d; }
+  [data-theme="paper"][data-tone="deep"] { --bg: #14110d; --bg-2: #1d1914; --line: #38312a; --text: #f3efe6; --dim: #b8ae9e; --mute: #918777; --signal: #ff6a3d; --pass: #7fd3a0; --ink-rgb: 243,239,230; --signal-rgb: 255,106,61; --panel: #211c16; }
+  [data-theme="ember"][data-tone="light"] { --bg: #f4f0e6; --bg-2: #fffdf7; --line: #d8d0bf; --text: #16211d; --dim: #4d5a54; --mute: #66716a; --signal: #b4540a; --on-signal: #fff; --pass: #1e7a4c; --ink-rgb: 22,33,29; --signal-rgb: 180,84,10; }
+  [data-theme="ion"][data-tone="light"] { --bg: #edf1fb; --bg-2: #ffffff; --line: #cfd7e8; --text: #0b1020; --dim: #45506b; --mute: #5f6a86; --signal: #0a7560; --on-signal: #fff; --pass: #0a7560; --ink-rgb: 11,16,32; --signal-rgb: 10,117,96; }
+  [data-theme="paper"][data-tone="light"] { --bg: #fffdf8; --bg-2: #f6f1e6; }
+  :root { transition: --bg .7s ease, --bg-2 .7s ease, --line .7s ease, --text .7s ease, --dim .7s ease, --mute .7s ease, --signal .7s ease, --pass .7s ease; }
   :root {
     --serif: "Fraunces", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
     --ease: cubic-bezier(.2,.7,.2,1); --gut: 84px; --pad: clamp(18px, 5vw, 64px);
   }
   * { box-sizing: border-box; margin: 0; }
   html { scroll-behavior: smooth; overflow-x: clip; }
-  body { background: var(--bg); color: var(--text); font: 400 16.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; transition: background .5s, color .5s; }
+  body { background: var(--bg); color: var(--text); font: 400 16.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration-color: var(--signal); text-underline-offset: 3px; } a:hover { color: var(--signal); }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 3px; }
@@ -43,11 +59,12 @@
   #wire { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; overflow: visible; }
   #wire .base path, #wire .base line { stroke: var(--line); stroke-width: 1.5; fill: none; }
   #wire .lit path, #wire .lit line { stroke: var(--signal); stroke-width: 2; fill: none; filter: drop-shadow(0 0 6px rgba(var(--signal-rgb), .7)); }
+  #wire .lead { opacity: var(--lead, 1); }
   #wire .thin { stroke-dasharray: 3 6; }
   #wire circle.nd { fill: var(--bg); stroke: var(--mute); stroke-width: 1.5; transition: fill .4s, stroke .4s, r .4s var(--ease); }
   #wire circle.nd.on { fill: var(--signal); stroke: var(--signal); r: 6.5px; filter: drop-shadow(0 0 8px rgba(var(--signal-rgb), .9)); }
   #wire #pulse { fill: #fff; filter: drop-shadow(0 0 10px var(--signal)) drop-shadow(0 0 22px var(--signal)); }
-  [data-theme="paper"] #wire #pulse { fill: var(--signal); }
+  [data-theme="paper"] #wire #pulse, [data-tone="light"] #wire #pulse { fill: var(--signal); }
 
   .wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 0 var(--pad); }
   .col { padding-left: var(--gut); }
@@ -64,7 +81,12 @@
   /* hero */
   .wrap.wide { max-width: none; padding: 0 clamp(18px, 4vw, 72px); }
   .hero { position: relative; padding: clamp(84px, 11vh, 120px) 0 0 var(--gut); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px clamp(24px, 6vw, 110px); align-items: center; }
-  #globe { display: block; width: clamp(280px, 34vw, 500px); max-width: 62vh; aspect-ratio: 1; justify-self: end; margin-right: clamp(0px, 4vw, 80px); }
+  .gslot { position: relative; width: clamp(280px, 34vw, 500px); max-width: 62vh; aspect-ratio: 1; justify-self: end; margin-right: clamp(0px, 4vw, 80px); }
+  #globe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+  .js .hero h1 { animation: rise 1s var(--ease) .35s both; } .js .hero h1 em { animation: rise 1s var(--ease) .55s both; }
+  .js .hero .role { animation: rise .8s var(--ease) .8s both; } .js .hero .pitch { animation: rise .8s var(--ease) .92s both; }
+  .js .facts { animation: rise .8s var(--ease) 1.04s both; } .js .cta { animation: rise .8s var(--ease) 1.16s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
   .hero h1 em { display: block; }
   .hero h1 { font: 400 clamp(56px, 8.4vw, 132px)/.86 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; margin-top: 10px; }
   .hero h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
@@ -78,7 +100,6 @@
   .btn { display: inline-flex; gap: 10px; background: var(--signal); color: var(--on-signal); text-decoration: none; padding: 13px 20px; border-radius: 4px; font-weight: 600; transition: transform .25s var(--ease), box-shadow .25s; } .btn:hover { color: var(--on-signal); transform: translateY(-2px); box-shadow: 0 10px 30px -8px rgba(var(--signal-rgb), .7); }
   .clocks { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mute); } .clocks b { color: var(--text); font-weight: 500; }
 
-  .world { display: none; }
   .reach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-left: var(--gut); max-width: 640px; margin-top: clamp(18px, 4vh, 40px); }
   .reach .label { grid-column: 1 / -1; margin-bottom: 4px; }
   .reach button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; align-content: start; text-align: left; background: none; border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; cursor: pointer; opacity: .6; transition: opacity .3s, background .3s, border-color .3s; }
@@ -90,12 +111,9 @@
 
   /* sections */
   section.blk { padding: clamp(70px, 13vh, 140px) 0 0; scroll-margin-top: 40px; }
-  .blk h2 { font: 400 clamp(30px, 4.4vw, 58px)/1.02 var(--serif); letter-spacing: -.03em; margin: 12px 0 22px; max-width: 16em; } .blk h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
+  .blk h2 { text-wrap: balance; font: 400 clamp(30px, 4.4vw, 58px)/1.02 var(--serif); letter-spacing: -.03em; margin: 12px 0 22px; max-width: 16em; } .blk h2 em { font-style: italic; font-weight: 300; color: var(--signal); }
   .blk p { color: var(--dim); max-width: 40em; } .blk p + p { margin-top: 14px; } .blk p strong { color: var(--text); font-weight: 500; }
   .trace { display: block; font: 11.5px var(--mono); color: var(--mute); min-height: 1.5em; } .trace b { color: var(--pass); font-weight: 500; }
-
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 12px; }
-  .nums div { background: var(--bg); padding: 20px 18px; } .nums b { display: block; font: 400 clamp(32px, 3.6vw, 46px)/1 var(--serif); letter-spacing: -.03em; color: var(--signal); font-variant-numeric: tabular-nums; } .nums span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--dim); }
 
   /* experience nodes */
   .xp { display: grid; gap: 14px; margin-top: 8px; }
@@ -104,14 +122,22 @@
   .job .when { font: 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .job .when .par { color: var(--signal); }
   .job h3 { font: 500 clamp(18px, 1.9vw, 22px)/1.3 var(--sans); margin-top: 6px; } .job h3 span { color: var(--dim); font-weight: 400; }
-  .job > p { margin-top: 6px; font-size: 15.5px; }
+  .jtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; } .jtop > div:first-child { min-width: 0; }
+  .jtop p { margin-top: 6px; font-size: 15.5px; }
+  .win { flex: none; width: 150px; text-align: right; } .win b { display: block; font: 300 clamp(54px, 5.6vw, 82px)/.86 var(--serif); letter-spacing: -.05em; font-variation-settings: "opsz" 144; color: var(--signal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .win span { display: block; margin-top: 10px; font-size: 13px; line-height: 1.35; color: var(--dim); }
+  /* the hero globe parks here while the experience scrolls */
+  .xpgrid { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 34px; }
+  .dock { position: relative; } .dockin { position: sticky; top: calc(50vh - 165px); } .dockslot { width: 230px; aspect-ratio: 1; }
+  .dockcap { text-align: center; margin-top: 10px; font: 12px/1.5 var(--mono); color: var(--mute); } .dockcap b { display: block; font: 500 15px var(--sans); color: var(--text); }
+  @media (max-width: 1100px) { .xpgrid { grid-template-columns: minmax(0, 1fr); } .dock { display: none; } }
   .pts { margin-top: 12px; display: grid; gap: 7px; font-size: 15px; color: var(--dim); max-width: 46em; } .pts li { padding-left: 20px; position: relative; } .pts li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 8px; height: 1px; background: var(--signal); } .pts strong { color: var(--text); font-weight: 500; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; } .tags li { font: 11.5px var(--mono); color: var(--pass); background: color-mix(in srgb, var(--pass) 11%, transparent); padding: 4px 10px; border-radius: 99px; }
   .branch { display: grid; gap: 14px; margin-left: 34px; }
   .branch > .label { color: var(--signal); }
 
   /* method: pinned scene, five steps and one reply moving through them */
-  .scene { height: 520vh; position: relative; margin-top: clamp(50px, 9vh, 100px); scroll-margin-top: 0; }
+  .scene { height: 320vh; position: relative; margin-top: clamp(50px, 9vh, 100px); scroll-margin-top: 0; }
   .pin { position: sticky; top: 52px; height: calc(100svh - 52px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .scene-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: clamp(18px, 4vh, 40px); }
   .scene-head .count { white-space: nowrap; } .scene-head .count b { color: var(--signal); font-weight: 500; }
@@ -136,6 +162,7 @@
   /* side projects: stacking deck */
   .deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 6vh; margin-top: 26px; }
   .case { position: sticky; top: calc(74px + var(--i) * 18px); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--signal) 40%, var(--line)); border-radius: 12px; padding: clamp(22px, 3vw, 44px); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 64px); min-height: min(540px, calc(100svh - 180px)); box-shadow: 0 -18px 40px -26px rgba(0,0,0,.6); }
+  [data-tone="light"] .case { box-shadow: 0 -10px 30px -18px rgba(40,34,20,.28); }
   .case .left { display: flex; flex-direction: column; gap: 14px; }
   .case .tag { color: var(--pass); } .case .tag::before { content: "✓ "; }
   .case h3 { font: 400 clamp(30px, 3.4vw, 48px)/1.02 var(--serif); letter-spacing: -.025em; }
@@ -146,37 +173,6 @@
   .case ul { font-size: 15.5px; color: var(--dim); border-top: 1px solid var(--line); }
   .case li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--line); position: relative; } .case li::before { content: "→"; position: absolute; left: 0; color: var(--signal); font-family: var(--mono); font-size: 12px; top: 14px; }
   .case .stack { color: var(--mute); max-width: none; } .case .stack a { color: var(--text); margin-left: 8px; white-space: nowrap; } .case .stack a.more { margin-left: 0; color: var(--signal); white-space: normal; }
-
-  /* circuit */
-  .circuit { margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--bg-2) 86%, transparent); backdrop-filter: blur(3px); padding: 26px 22px 22px; }
-  .track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .track::before { content: ""; position: absolute; left: 6%; right: 6%; top: 17px; height: 1.5px; background: var(--line); }
-  .track .run { position: absolute; top: 12px; left: 6%; width: 11px; height: 11px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 14px var(--signal); animation: run 3.6s linear infinite; }
-  @keyframes run { from { left: 6%; } to { left: calc(94% - 11px); } }
-  .stp { position: relative; text-align: center; display: grid; justify-items: center; gap: 8px; }
-  .stp i { width: 35px; height: 35px; border-radius: 50%; border: 1.5px solid var(--signal); background: var(--bg); display: grid; place-items: center; font: normal 500 11px var(--mono); color: var(--signal); transition: all .35s; }
-  .stp b { font: 500 13px var(--sans); } .stp small { font: 11px/1.4 var(--mono); color: var(--mute); }
-  .circuit[data-on="false"] .stp.ver i { border-style: dashed; border-color: var(--mute); color: var(--mute); opacity: .6; } .circuit[data-on="false"] .stp.ver b { text-decoration: line-through; color: var(--mute); }
-  .circuit[data-on="false"] .stp.out i { border-color: var(--bad); color: var(--bad); box-shadow: 0 0 16px color-mix(in srgb, var(--bad) 60%, transparent); }
-  .circuit[data-on="false"] .run { background: var(--bad); box-shadow: 0 0 14px var(--bad); }
-  .chat { display: grid; gap: 12px; margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
-  .bubble { padding: 10px 14px; border-radius: 14px; max-width: 34em; font-size: 15.5px; }
-  .bubble.them { background: color-mix(in srgb, var(--text) 10%, var(--bg)); justify-self: start; border-bottom-left-radius: 3px; }
-  .bubble.us { background: var(--text); color: var(--bg); justify-self: end; border-bottom-right-radius: 3px; min-height: 3.2em; }
-  .circuit[data-on="false"] .bubble.us { box-shadow: 0 0 0 2px var(--bad); } .circuit[data-on="true"] .bubble.us { box-shadow: 0 0 0 2px var(--pass); }
-  .bubble mark { background: none; color: var(--bad); font-weight: 600; text-decoration: underline wavy; text-underline-offset: 4px; }
-  .chat .tool { color: var(--mute); }
-  .verdict { font: 12.5px/1.5 var(--mono); } .circuit[data-on="false"] .verdict { color: var(--bad); } .circuit[data-on="true"] .verdict { color: var(--pass); }
-  .circuit [data-v] { display: none; } .circuit[data-on="true"] [data-v="on"], .circuit[data-on="false"] [data-v="off"] { display: block; }
-  .switch { display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 500; margin-top: 4px; justify-self: start; }
-  .switch .tk { width: 56px; height: 30px; border-radius: 99px; background: var(--bad); position: relative; transition: background .3s; }
-  .switch .tk::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); transition: transform .35s var(--ease); }
-  .switch[aria-checked="true"] .tk { background: var(--pass); } .switch[aria-checked="true"] .tk::after { transform: translateX(26px); }
-
-  /* side projects */
-  .proj { display: grid; grid-template-columns: 130px 1fr; gap: 20px; align-items: start; text-decoration: none; }
-  .proj .big { font: 300 clamp(34px, 3.6vw, 46px)/1 var(--serif); color: var(--signal); letter-spacing: -.03em; }
-  .proj h3 i { font-style: normal; color: var(--signal); font-family: var(--mono); font-size: 13px; margin-left: 8px; transition: margin .2s; } .proj:hover h3 i { margin-left: 14px; } .proj:hover { color: inherit; border-color: var(--signal); }
 
   dl { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); max-width: 46em; } dt, dd { padding: 13px 0; border-bottom: 1px solid var(--line); } dt { font: 12px var(--mono); color: var(--mute); padding-top: 16px; } dd { margin: 0; font-size: 15.5px; }
 
@@ -191,7 +187,7 @@
 
   .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); } .js .rv.in { opacity: 1; transform: none; }
 
-  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero h1 em { display: inline; } #globe { width: min(420px, 100%); max-width: none; justify-self: center; margin-right: 0; } .reach { max-width: none; } }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero h1 em { display: inline; } .gslot { width: min(420px, 100%); max-width: none; justify-self: center; margin-right: 0; } .reach { max-width: none; } }
   @media (max-width: 900px) {
     .pin { grid-template-columns: 1fr; gap: 14px; align-content: start; padding-top: 14px; } .stage { height: 215px; } .step h3 { font-size: 34px; } .step p { margin-top: 10px; font-size: 14.5px; } .rail { margin-top: 8px; }
     .tracebox { font-size: 10.5px; min-height: 0; box-shadow: none; } .tracebox li { grid-template-columns: 54px 1fr; gap: 8px; padding: 2px 0; } .tracebox ol { padding: 8px 12px; } .tracebox header, .tracebox footer { padding: 7px 12px; font-size: 10px; }
@@ -201,16 +197,13 @@
     :root { --gut: 34px; }
     .bar nav { display: none; } .hud { display: none; }
     .hero { grid-template-columns: 1fr; padding-top: 84px; } .reach { grid-template-columns: 1fr 1fr; }
-    .nums { grid-template-columns: 1fr 1fr; }
-    .branch { margin-left: 16px; } .job { padding: 18px 16px; } .js .job { transform: none; }
-    .track { grid-template-columns: repeat(5, 1fr); gap: 2px; } .stp small { display: none; } .stp b { font-size: 11px; }
-    .proj { grid-template-columns: 1fr; gap: 6px; }
+    .branch { margin-left: 16px; } .job { padding: 18px 16px; } .jtop { flex-direction: column; gap: 14px; } .win { width: auto; text-align: left; display: flex; align-items: flex-end; gap: 12px; } .win span { max-width: 13em; margin: 0; } .js .job { transform: none; }
     dl { grid-template-columns: 1fr; } dt { border: 0; padding-bottom: 0; } dd { padding-top: 4px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .js .rv, .js .job { opacity: 1; transform: none; transition: none; }
-    .track .run, .dot { animation: none; } #mesh { display: none; }
+    .dot, .hero h1, .hero h1 em, .hero .role, .hero .pitch, .facts, .cta { animation: none !important; } :root { transition: none !important; } #mesh { display: none; }
   }
 </style>
 </head>
@@ -242,7 +235,7 @@
         <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
       </div>
     </div>
-    <canvas id="globe" role="img" aria-label="Globe with routes from Bogotá to the United States, Spain, the Netherlands, Central America, Australia and Southeast Asia"></canvas>
+    <div class="gslot" id="gslot"><canvas id="globe" role="img" aria-label="Globe with routes from Bogotá to the United States, Spain, the Netherlands, Central America, Australia and Southeast Asia"></canvas></div>
   </header>
 </div>
 
@@ -262,20 +255,21 @@
 <div class="wrap">
 <main class="col">
     <section class="blk" id="experience">
+      <div class="xpgrid"><div>
       <span class="label" data-node="sec">01 · Experience</span>
       <h2 data-scr>Where the signal has <em>already travelled.</em></h2>
       <p>Paid work first. Long contracts with US companies, in English, on small teams where each engineer owns whole features.</p>
 
       <div class="xp" style="margin-top:28px">
-        <article class="job" data-node="job">
-          <div class="when"><span>2023 — now</span><span>Boulder, CO · contract · main role</span></div>
+        <article class="job" data-loc="boulder" data-co="Cultivate" data-node="job">
+          <div class="jtop"><div><div class="when"><span>2023 — now</span><span>Boulder, CO · contract · main role</span></div>
           <h3>Senior Full Stack Engineer <span>· Cultivate</span></h3>
-          <p><strong>Corporate gifting platform trusted by 46% of the Fortune 100</strong> (company figure).</p>
+          <p><strong>Corporate gifting platform trusted by 46% of the Fortune 100</strong> (company figure).</p></div><div class="win"><b data-count="40" data-suf="%">40%</b><span>less time to retrieve data</span></div></div>
           <ul class="pts">
             <li><strong>Top contributor</strong> to the main application over three and a half years, on a small engineering team</li>
             <li>Review teammates' code; daily and weekly meetings in English with engineering and product</li>
             <li>Integrated Tango for digital gift cards, Postmark with per-client sending domains, and single sign-on</li>
-            <li>Built data exports, invoicing and the Metabase reports the business runs on</li>
+            <li>Built data exports, invoicing and Metabase reports</li>
             <li>Built the data-retention system that purges and redacts recipient personal data on schedule</li>
             <li><strong>Cut data retrieval time 40%</strong> with query optimization and Redis caching</li>
             <li>Carried the Laravel 10 upgrade and moved 14+ modules to an MVC structure</li>
@@ -285,10 +279,10 @@
 
         <div class="branch" data-branch>
           <span class="label">running in parallel with the main role</span>
-          <article class="job" data-node="side">
-            <div class="when"><span>2025 — 2026</span><span class="par">contract · in parallel</span></div>
+          <article class="job" data-loc="madrid" data-co="Cambiatuseuros" data-node="side">
+            <div class="jtop"><div><div class="when"><span>2025 — 2026</span><span class="par">contract · in parallel</span></div>
             <h3>Senior Full Stack Engineer <span>· Cambiatuseuros</span></h3>
-            <p><strong>Cross-border payments and currency exchange between Europe and Venezuela, thousands of transactions a month.</strong></p>
+            <p><strong>Cross-border payments and currency exchange between Europe and Venezuela, thousands of transactions a month.</strong></p></div><div class="win"><b>v2.0</b><span>from Vue to React</span></div></div>
             <ul class="pts">
               <li>Updated the Vue frontend first, then <strong>moved it to React</strong> for version 2.0, on a Laravel backend</li>
               <li>Designed transactional REST APIs and payment-gateway integrations</li>
@@ -297,17 +291,17 @@
             </ul>
             <ul class="tags"><li>React</li><li>Vue</li><li>Laravel</li><li>Payments</li><li>KYC/AML</li></ul>
           </article>
-          <article class="job" data-node="side">
-            <div class="when"><span>2025</span><span class="par">client project · in parallel</span></div>
+          <article class="job" data-loc="madrid" data-co="EVOFIT" data-node="side">
+            <div class="jtop"><div><div class="when"><span>2025</span><span class="par">client project · in parallel</span></div>
             <h3>WhatsApp AI agent <span>· EVOFIT</span></h3>
-            <p><strong>An AI agent on WhatsApp for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p>
+            <p><strong>An AI agent on WhatsApp for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p></div><div class="win"><b data-count="17" data-suf="">17</b><span>gyms in the chain</span></div></div>
           </article>
         </div>
 
-        <article class="job" data-node="job">
-          <div class="when"><span>2021 — 2022</span><span>Tampa, FL · full-time</span></div>
+        <article class="job" data-loc="tampa" data-co="Symphonic" data-node="job">
+          <div class="jtop"><div><div class="when"><span>2021 — 2022</span><span>Tampa, FL · full-time</span></div>
           <h3>Senior Software Developer <span>· Symphonic Distribution</span></h3>
-          <p><strong>Global music distribution platform.</strong></p>
+          <p><strong>Global music distribution platform.</strong></p></div><div class="win"><b data-count="20" data-suf="+">20+</b><span>music platforms receive the releases</span></div></div>
           <ul class="pts">
             <li>Built the audio-processing workflows that prepare and deliver releases to <strong>20+ digital music platforms</strong></li>
             <li>Integrated Spotify and Feature.fm APIs, with feature flags for controlled releases</li>
@@ -317,25 +311,28 @@
           <ul class="tags"><li>Node.js</li><li>TypeScript</li><li>Laravel</li><li>PostgreSQL</li><li>AWS S3</li></ul>
         </article>
 
-        <article class="job" data-node="job">
-          <div class="when"><span>2014 — 2017</span><span>Bogotá · full-time</span></div>
+        <article class="job" data-loc="bogota" data-co="Panamericana" data-node="job">
+          <div class="jtop"><div><div class="when"><span>2014 — 2017</span><span>Bogotá · full-time</span></div>
           <h3>System Analyst <span>· Panamericana Outsourcing</span></h3>
-          <p><strong>Enterprise applications integrated with SAP ERP.</strong></p>
+          <p><strong>Enterprise applications integrated with SAP ERP.</strong></p></div></div>
           <ul class="pts">
             <li>Took part in the migration from ColdFusion to Node.js, Express and TypeScript</li>
             <li>Designed REST services for SAP synchronization and built an Ionic mobile app on top of them</li>
           </ul>
         </article>
 
-        <article class="job" data-node="job">
-          <div class="when"><span>2003 — 2021</span><span>independent</span></div>
+        <article class="job" data-loc="bogota" data-co="Weddo" data-node="job">
+          <div class="jtop"><div><div class="when"><span>2003 — 2021</span><span>independent</span></div>
           <h3>Senior Software Engineer &amp; Consultant <span>· Weddo</span></h3>
-          <p><strong>My own consultancy: 20+ freelance projects for clients in Colombia, the US, Spain, the Netherlands, Central America and Australia.</strong></p>
+          <p><strong>My own consultancy: 20+ freelance projects for clients in Colombia, the US, Spain, the Netherlands, Central America and Australia.</strong></p></div><div class="win"><b data-count="20" data-suf="+">20+</b><span>freelance projects</span></div></div>
           <ul class="pts">
             <li>Web applications, e-commerce platforms, custom CMS builds and internal tools</li>
             <li>Owned each project from discovery to deployment and support</li>
           </ul>
         </article>
+      </div>
+    </div>
+        <aside class="dock" aria-hidden="true"><div class="dockin"><div class="dockslot" id="dockslot"></div><div class="dockcap"><b id="dockplace">Boulder, CO</b><span id="dockco">Cultivate</span></div></div></aside>
       </div>
     </section>
 
@@ -371,16 +368,6 @@
       </div>
     </section>
 
-    <section class="blk" style="padding-top:20px">
-      <p class="label">Measured on my own projects</p>
-      <div class="nums rv">
-        <div><b data-count="300" data-suf="+">300+</b><span>role-scoped tools behind one assistant</span></div>
-        <div><b data-count="86" data-suf="%">86%</b><span>lower AI cost after prompt caching</span></div>
-        <div><b data-count="45" data-suf="/45">45/45</b><span>eval cases passing at $0.0013 per conversation</span></div>
-        <div><b data-count="13" data-suf="×">13×</b><span>faster p95: 4,558 ms to 342 ms</span></div>
-      </div>
-    </section>
-
     <section class="blk" id="work">
       <span class="label" data-node="sec">03 · Side projects</span>
       <h2 data-scr>Built on my own time, <em>with the numbers.</em></h2>
@@ -398,6 +385,7 @@
             <li>300+ role-scoped tools with tool search and streaming</li>
             <li>One-time confirmation tokens for writes; PII minimization and name aliasing for minors</li>
             <li>17 eval suites, ~250 cases, plus a nightly LLM judge over real conversations</li>
+            <li>Tournament results p95 from 4,558 ms to 342 ms, 13× faster</li>
             <li>Stripe subscriptions in 7 markets, iOS app on the App Store, 9,600+ backend tests</li>
           </ul>
           <p class="stack mono"><span class="tag">17 eval suites</span><br>Laravel · MySQL · Redis · React · Flutter · Claude API <a href="https://widdo.co" target="_blank" rel="noopener">widdo.co ↗</a><br><a class="more" href="case-widdo.html">Read the case: problem, decisions, results →</a></p>
@@ -475,7 +463,7 @@
       <div class="slot rv">
         <span class="label" data-node="end">next node · open</span>
         <h2>The wire ends here. <em>Your team goes next.</em></h2>
-        <p>Available now for a full-time remote role with a US company, as an independent contractor. I answer on LinkedIn within a day.</p>
+        <p>Available now for a full-time remote role with a US company, as an independent contractor. Send me a message on LinkedIn.</p>
         <div class="cta"><a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a></div>
       </div>
       <p class="fine mono">Miguel Cano · Colombia · GMT-5 · Hand-written HTML, CSS and canvas. No libraries, no tracking.</p>
@@ -512,6 +500,28 @@
     const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), sn = Math.sin(d) || 1, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; };
     const home = vec(4.71, -74.07);
     places.forEach(p => { p.v = p.pts.map(([la, lo]) => vec(la, lo)); const m = slerp(home, p.v[0], 0.58); p.lat = Math.asin(m[1]) / D * 0.8; p.lon = Math.atan2(m[0], m[2]) / D; });
+    // stops for the docked globe: one per employer
+    const stop = (la, lo, name, label) => { const v = vec(la, lo), m = slerp(home, v, 0.5); return { v: name ? [v] : [], pts: [[la, lo, name]], label, lat: Math.asin(m[1]) / D, lon: Math.atan2(m[0], m[2]) / D }; };
+    const stops = { boulder: stop(40.01, -105.27, "Boulder", "Boulder, CO"), tampa: stop(27.95, -82.46, "Tampa", "Tampa, FL"), madrid: stop(40.42, -3.7, "Madrid", "Spain"), bogota: stop(4.71, -74.07, "", "Bogotá") };
+    const gslot = $("#gslot"), dslot = $("#dockslot"), exp = $("#experience"), jobs = $$("#experience .job");
+    let docked = null, scale = 1, born = 0, started = reduce;
+    // the globe rides from the hero slot to the dock as the experience section comes in
+    function place() {
+      const d = dslot.getBoundingClientRect();
+      $("#wire").style.setProperty("--lead", 1);
+      if (!d.width) { cv.style.cssText = ""; docked = null; scale = 1; return; }
+      const top = exp.getBoundingClientRect().top, k = Math.max(0, Math.min(1, (innerHeight - top) / (innerHeight * 0.8))), e = reduce ? (k > 0.6 ? 1 : 0) : k * k * (3 - 2 * k);
+      if (e === 0) { cv.style.cssText = ""; docked = null; scale = 1; return; }
+      const g = gslot.getBoundingClientRect(), x = g.left + (d.left - g.left) * e, y = g.top + (d.top - g.top) * e;
+      scale = 1 + (d.width / g.width - 1) * e;
+      cv.style.cssText = `position:fixed;width:${g.width}px;height:${g.width}px;transform:translate(${x}px,${y}px) scale(${scale})`;
+      $("#wire").style.setProperty("--lead", Math.max(0, 1 - e * 4)); // the wire lets go of the globe as it leaves
+      if (e < 0.5) { docked = null; return; }
+      let job = jobs[0]; jobs.forEach(j => { if (j.getBoundingClientRect().top <= innerHeight * 0.45) job = j; });
+      const next = stops[job.dataset.loc];
+      $("#dockplace").textContent = next.label; $("#dockco").textContent = job.dataset.co;
+      if (docked !== next) { docked = next; since = performance.now(); if (reduce) { lon = next.lon; lat = next.lat; } }
+    }
     let W = 0, H = 0, land = [], visible = false, raf = 0, lon = places[0].lon, lat = places[0].lat, since = 0;
     function proj(v, R, cx, cy) { const lo = lon * D, la = lat * D, x1 = v[0] * Math.cos(lo) - v[2] * Math.sin(lo), z1 = v[0] * Math.sin(lo) + v[2] * Math.cos(lo); return [cx + x1 * R, cy - (v[1] * Math.cos(la) - z1 * Math.sin(la)) * R, v[1] * Math.sin(la) + z1 * Math.cos(la)]; }
     function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -527,8 +537,11 @@
       const boxes = polys.map(r => { let a = 180, b = -180, c = 90, d = -90; r.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return [a, b, c, d]; });
       const inside = (x, y) => polys.some((r, k) => { const B = boxes[k]; if (x < B[0] || x > B[1] || y < B[2] || y > B[3]) return false; let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit; } return hit; });
       for (let la = -84; la <= 84; la += 2.2) { const step = 2.2 / Math.max(0.2, Math.cos(la * D)); for (let lo = -180; lo < 180; lo += step) if (inside(lo, la)) land.push(vec(la, lo)); }
+      // each dot starts scattered away from the sphere and flies into place
+      land.forEach(v => { v.d = Math.random() * 0.55; v.s = 1.5 + Math.random() * 1.6; });
+      born = scrollY > innerHeight * 0.5 ? -1e5 : performance.now();
       if (reduce) draw(0);
-    }).catch(() => {});
+    }).catch(() => { born = -1e5; });
 
     function route(a, b, R, cx, cy, upTo) {
       ctx.beginPath(); let pen = false;
@@ -536,32 +549,38 @@
       ctx.stroke();
     }
     function draw(t) {
-      const ink = css("--ink-rgb"), sig = css("--signal-rgb"), R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2;
+      const ink = css("--ink-rgb"), sig = css("--signal-rgb"), R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2, u = 1 / scale;
+      const age = reduce ? 9 : born ? (t - born) / 1000 : 0;
+      if (!started && age > 1.5) { started = true; since = t; }
       if (!reduce) {
-        if (!locked && t - since > 3400) setFocus((focus + 1) % places.length);
-        const T = places[focus]; let dl = T.lon - lon; dl = ((dl + 540) % 360) - 180; lon += dl * 0.045; lat += (T.lat - lat) * 0.045;
+        if (started && !docked && !locked && t - since > 3400) setFocus((focus + 1) % places.length);
+        const T = docked || places[focus]; let dl = T.lon - lon; dl = ((dl + 540) % 360) - 180; lon += dl * 0.045; lat += (T.lat - lat) * 0.045;
       }
       ctx.clearRect(0, 0, W, H);
       const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.08); halo.addColorStop(0, `rgba(${sig},.07)`); halo.addColorStop(1, `rgba(${sig},0)`); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
       ctx.strokeStyle = `rgba(${ink},.2)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-      const ds = Math.max(1.2, R / 150);
-      for (const v of land) { const [x, y, z] = proj(v, R, cx, cy); if (z > 0) { ctx.fillStyle = `rgba(${ink},${0.1 + z * 0.45})`; ctx.fillRect(x, y, ds, ds); } }
-      const grow = reduce ? 1 : Math.min(1, (t - since) / 900);
-      places.forEach((p, i) => p.v.forEach((b, k) => {
-        const act = i === focus;
-        ctx.setLineDash(p.from ? [3, 5] : []); ctx.lineWidth = act ? 1.8 : 1; ctx.strokeStyle = `rgba(${sig},${act ? .95 : .22})`;
+      const ds = Math.max(1.2, R / 150) * Math.min(1.5, u);
+      for (const v of land) {
+        const q = Math.max(0, Math.min(1, (age - v.d) / 1.1)), k = 1 - Math.pow(1 - q, 3), [x, y, z] = proj(v, R * (v.s + (1 - v.s) * k), cx, cy);
+        if (z > 0 && q > 0) { ctx.fillStyle = `rgba(${ink},${(0.1 + z * 0.45) * k})`; ctx.fillRect(x, y, ds, ds); }
+      }
+      const grow = reduce ? 1 : Math.min(1, (t - since) / 900), font = `500 ${11 * u}px JetBrains Mono, monospace`;
+      const one = (p, act) => p.v.forEach((b, k) => {
+        ctx.setLineDash(p.from ? [3, 5] : []); ctx.lineWidth = (act ? 1.8 : 1) * u; ctx.strokeStyle = `rgba(${sig},${act ? .95 : .22})`;
         route(home, b, R, cx, cy, act ? grow : 1); ctx.setLineDash([]);
         const [x, y, z] = proj(b, R, cx, cy); if (z <= 0) return;
-        ctx.beginPath(); ctx.arc(x, y, act ? 4 : 2.4, 0, 7);
+        ctx.beginPath(); ctx.arc(x, y, (act ? 4 : 2.4) * u, 0, 7);
         if (p.from) { ctx.strokeStyle = `rgba(${sig},${act ? 1 : .5})`; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = act ? `rgb(${sig})` : `rgba(${ink},.7)`; ctx.fill(); }
-        if (act) { ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9, y - 7);
-          if (!reduce) { const tt = ((t - since) / 1500) % 1, q = slerp(home, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16, [px, py, pz] = proj(q.map(n => n * lift), R, cx, cy); if (pz > -0.1) { ctx.fillStyle = `rgb(${sig})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.shadowBlur = 0; } } }
-      }));
+        if (act) { ctx.font = font; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9 * u, y - 7 * u);
+          if (!reduce) { const tt = ((t - since) / 1500) % 1, q = slerp(home, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16, [px, py, pz] = proj(q.map(n => n * lift), R, cx, cy); if (pz > -0.1) { ctx.fillStyle = `rgb(${sig})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(px, py, 3 * u, 0, 7); ctx.fill(); ctx.shadowBlur = 0; } } }
+      });
+      if (started) { places.forEach((p, i) => one(p, !docked && i === focus)); if (docked) one(docked, true); }
       const [hx, hy, hz] = proj(home, R, cx, cy);
-      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, 4 + pu * 14, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill(); ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillText("Bogotá · GMT-5", hx + 10, hy + 16); }
+      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(hx, hy, (4 + pu * 14) * u, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4 * u, 0, 7); ctx.fill(); ctx.font = font; ctx.fillText(docked ? "Bogotá" : "Bogotá · GMT-5", hx + 10 * u, hy + 16 * u); }
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     }
-    resize(); setFocus(0); addEventListener("resize", () => { resize(); if (reduce) draw(0); });
+    resize(); setFocus(0); place(); addEventListener("resize", () => { cv.style.cssText = ""; resize(); place(); if (reduce) draw(0); });
+    addEventListener("scroll", () => { place(); if (reduce) draw(0); }, { passive: true });
     new IntersectionObserver(es => { visible = es[0].isIntersecting; cancelAnimationFrame(raf); if (visible) { resize(); raf = requestAnimationFrame(draw); } }).observe(cv);
   })();
 
@@ -586,13 +605,14 @@
     gBase.innerHTML = gLit.innerHTML = gNodes.innerHTML = "";
     const gut = parseFloat(css("--gut")), col = $("main.col"), bx = gut > 50 ? 34 : 16;
     trunkX = offLeft(col) + gut * 0.36;
-    const cv = $("#globe").getBoundingClientRect(), gx = cv.left + scrollX + cv.width * 0.5, gy = cv.top + scrollY + cv.height * 0.96;
+    const cv = $("#gslot").getBoundingClientRect(), gx = cv.left + scrollX + cv.width * 0.5, gy = cv.top + scrollY + cv.height * 0.96;
     const reach = $("#reach"), hb = offTop(reach) + reach.offsetHeight + 40;
     const endEl = $('[data-node="end"]'); yEnd = offTop(endEl) + 8; yStart = gy;
     // the wire leaves the globe and becomes the trunk
     // straight down beside the region list, then one sweep across to the trunk
     const y1 = Math.max(gy, hb - 70), y2 = hb + 90;
-    path(`M ${gx} ${gy} L ${gx} ${y1} C ${gx} ${y2}, ${trunkX} ${y1}, ${trunkX} ${y2} L ${trunkX} ${yEnd}`);
+    path(`M ${gx} ${gy} L ${gx} ${y1} C ${gx} ${y2}, ${trunkX} ${y1}, ${trunkX} ${y2}`, "lead");
+    path(`M ${trunkX} ${y2} L ${trunkX} ${yEnd}`);
     lead = [[gx, gy]].concat(Array.from({ length: 61 }, (_, i) => { const t = i / 60, u = 1 - t; return [u * u * u * gx + 3 * u * u * t * gx + 3 * u * t * t * trunkX + t * t * t * trunkX, u * u * u * y1 + 3 * u * u * t * y2 + 3 * u * t * t * y1 + t * t * t * y2]; }));
     path(`M ${trunkX} ${yEnd} L ${offLeft(endEl) - 14} ${yEnd}`);
     branches = $$("[data-branch]").map(b => {
@@ -606,7 +626,7 @@
       const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "nd"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", kind === "sec" || kind === "end" ? 5.5 : 4.5);
       if (kind === "start") c.style.display = "none";
       gNodes.appendChild(c);
-      const name = (el.querySelector("h3") || el).textContent.replace(/[·→]/g, " ").replace(/\s+/g, " ").trim().slice(0, 34);
+      const name = el.dataset.co || el.textContent.replace(/^\d+ · /, "").split("·")[0].trim();
       return { el, c, y, x, name };
     });
     update();
@@ -617,12 +637,14 @@
     const py = reduce ? yEnd : Math.min(yEnd, Math.max(yStart, scrollY + innerHeight * (0.42 + 0.5 * prog)));
     clipR.setAttribute("height", py + 2);
     let px = trunkX; for (let i = 1; i < lead.length; i++) if (py <= lead[i][1]) { const a = lead[i - 1], b = lead[i], k = (py - a[1]) / ((b[1] - a[1]) || 1); px = a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, k)); break; }
-    pulse.setAttribute("cx", px); pulse.setAttribute("cy", py); pulse.style.display = reduce ? "none" : "";
+    pulse.setAttribute("cx", px); pulse.setAttribute("cy", py); pulse.style.display = reduce ? "none" : ""; pulse.style.opacity = lead.length && py < lead[lead.length - 1][1] ? "var(--lead, 1)" : 1;
     let cur = "start";
     nodes.forEach(n => { const on = n.y <= py + 1; n.c.classList.toggle("on", on); n.el.classList.toggle("on", on); if (on && n.c.style.display !== "none") cur = n.name; });
     $("#hud-p").textContent = Math.round(prog * 100) + "%"; $("#hud-n").textContent = "node · " + cur.toLowerCase();
     const secs = $$("section[id]"); let now = "";
     secs.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.45) now = s.id; });
+    let tone = ""; secs.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.55) tone = { agents: "deep", work: "light" }[s.id] || ""; });
+    if ((document.documentElement.dataset.tone || "") !== tone) document.documentElement.dataset.tone = tone;
     $$(".bar nav a").forEach(a => a.classList.toggle("now", a.getAttribute("href") === "#" + now));
   }
   let tk = false; addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(() => { update(); tk = false; }); } }, { passive: true });
@@ -653,7 +675,7 @@
     if (e.target.hasAttribute("data-scr")) decode(e.target);
     e.target.querySelectorAll("[data-count]").forEach(count);
   }), { threshold: 0.25 });
-  $$(".rv, [data-scr]").forEach(el => io.observe(el));
+  $$(".rv, [data-scr], .win").forEach(el => io.observe(el));
 
   // ---- method scene: scroll position picks the step; the trace fills in as it goes ----
   (function () {
@@ -681,7 +703,11 @@
     size(); addEventListener("resize", size);
     addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, { passive: true });
     addEventListener("pointerleave", () => { mx = my = -999; });
-    (function frame() {
+    let live = false;
+    const wake = () => { cv.style.opacity = Math.max(0, 1 - scrollY / (innerHeight * 0.6)); if (!live && +cv.style.opacity > 0) { live = true; requestAnimationFrame(frame); } };
+    addEventListener("scroll", wake, { passive: true });
+    function frame() {
+      if (+cv.style.opacity <= 0) { live = false; return; }
       const ink = css("--ink-rgb"), sig = css("--signal-rgb");
       ctx.clearRect(0, 0, W, H);
       for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
@@ -692,7 +718,8 @@
         ctx.fillStyle = dm < 190 ? `rgba(${sig},.9)` : `rgba(${ink},.22)`; ctx.fillRect(a.x - 1, a.y - 1, 2, 2);
       }
       requestAnimationFrame(frame);
-    })();
+    }
+    wake();
   })();
 </script>
 </body>
