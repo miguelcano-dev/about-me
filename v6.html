@@ -73,6 +73,7 @@
   .row .when { font: 11.5px/1.7 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); padding-top: 3px; }
   .row h3 { font: 500 17px/1.35 var(--sans); } .row h3 span { color: var(--signal); font-family: var(--mono); font-size: 13px; margin-left: 6px; transition: margin .2s; } .row:hover h3 span { margin-left: 10px; }
   .row p { font-size: 15px; margin-top: 6px; }
+  .pts { margin-top: 10px; display: grid; gap: 6px; font-size: 15px; color: var(--dim); } .pts li { padding-left: 18px; position: relative; } .pts li::before { content: "→"; position: absolute; left: 0; top: 3px; font: 11px var(--mono); color: var(--mute); }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .tags li { font: 11.5px var(--mono); color: var(--pass); background: rgba(127,211,160,.09); padding: 4px 10px; border-radius: 99px; }
   .big { font: 300 40px/1 var(--serif); color: var(--signal); letter-spacing: -.03em; }
   dl { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); } dt, dd { padding: 13px 0; border-bottom: 1px solid var(--line); } dt { font: 12px var(--mono); color: var(--mute); padding-top: 16px; } dd { margin: 0; font-size: 15.5px; }
@@ -102,6 +103,7 @@
     </nav>
     <div class="foot">
       <span class="avail mono"><span class="dot"></span>Open to remote roles with US companies</span>
+      <span class="clocks mono">Colombia · GMT-5 · independent contractor</span>
       <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
       <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
     </div>
@@ -113,7 +115,8 @@
       <h2>Twenty years of software, <em>now pointed at agents.</em></h2>
       <p>I've shipped web products for 20+ years, most of them remotely with US teams. Today I build the part of an AI feature that has to hold: <strong>tool calling, structured output verified in code, eval suites that run in CI, spend caps and prompt caching</strong>, on top of the backend and data work they depend on.</p>
       <p>By day I'm a senior engineer on a B2B SaaS used by 20,000+ people. On my own time I build products end to end to practice production AI engineering, and I measure them.</p>
-      <div class="nums rv">
+      <p class="label" style="margin-top:28px">Measured on my own projects</p>
+      <div class="nums rv" style="margin-top:10px">
         <div><b>300+</b><span>role-scoped tools behind one assistant</span></div>
         <div><b>86%</b><span>lower AI cost after prompt caching</span></div>
         <div><b>45/45</b><span>eval cases passing at $0.0013 per conversation</span></div>
@@ -138,12 +141,19 @@
       <span class="label">Experience</span>
       <h2>Where I've done it, <em>and what came of it.</em></h2>
       <div class="rows">
-        <div class="row rv"><span class="when">2023 — now<br>US · contract</span><div><h3>Senior Full Stack Engineer · Cultivate</h3><p><strong>B2B SaaS used by 20,000+ people across 100+ enterprise clients.</strong> Top contributor to the main codebase by commits. I scope work, design APIs and data changes, and write plans other engineers execute. Built the data-retention system that purges and redacts personal data on schedule; cut data retrieval time 40% with query optimization and Redis caching.</p><ul class="tags"><li>React</li><li>TypeScript</li><li>Laravel</li><li>AWS</li></ul></div></div>
-        <div class="row rv"><span class="when">2025 — 2026<br>contract</span><div><h3>Senior Full Stack Engineer · Cambiatuseuros</h3><p><strong>Cross-border payments platform.</strong> Transactional REST APIs, payment and KYC/AML integrations on Laravel, and part of the Vue to React migration.</p></div></div>
-        <div class="row rv"><span class="when">2025<br>client work</span><div><h3>EVOFIT · client project</h3><p><strong>WhatsApp AI agent for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p></div></div>
-        <div class="row rv"><span class="when">2021 — 2022<br>Tampa, FL</span><div><h3>Senior Software Developer · Symphonic Distribution</h3><p><strong>Releases delivered to Spotify, Apple Music and 20+ platforms.</strong> Audio-processing and distribution services; raised test coverage with PHPUnit and Cypress.</p><ul class="tags"><li>Node.js</li><li>TypeScript</li><li>PostgreSQL</li><li>AWS</li></ul></div></div>
-        <div class="row rv"><span class="when">2014 — 2017</span><div><h3>Panamericana Outsourcing</h3><p>Node.js, TypeScript and Laravel services and REST APIs kept in sync with SAP ERP.</p></div></div>
-        <div class="row rv"><span class="when">2003 — 2021</span><div><h3>Independent Senior Software Engineer · Weddo</h3><p><strong>20+ web applications, e-commerce platforms and custom CMS builds</strong> for clients in Colombia, the US and Spain, from scoping to support.</p></div></div>
+        <div class="row rv"><span class="when">2023 — now<br>US · contract<br>main role</span><div><h3>Senior Full Stack Engineer · Cultivate</h3><p><strong>B2B SaaS serving 20,000+ users across 100+ enterprise clients.</strong></p>
+          <ul class="pts"><li>Top contributor to the main application over three and a half years</li><li>Built the data-retention system that purges and redacts recipient personal data on schedule</li><li>Cut data retrieval time 40% with query optimization and Redis caching</li><li>Carried the Laravel 10 upgrade and moved 14+ modules to an MVC structure</li><li>Review code and guide other developers; work daily with product, QA and customer-facing teams</li></ul>
+          <ul class="tags"><li>React</li><li>TypeScript</li><li>Laravel</li><li>Redis</li><li>AWS</li><li>Stripe</li></ul></div></div>
+        <div class="row rv"><span class="when">2021 — 2022<br>Tampa, FL<br>full-time</span><div><h3>Senior Software Developer · Symphonic Distribution</h3><p><strong>Global music distribution platform.</strong></p>
+          <ul class="pts"><li>Built the audio-processing workflows that prepare and deliver releases to 20+ digital music platforms</li><li>Integrated Spotify and Feature.fm APIs, with feature flags for controlled releases</li><li>Raised automated coverage with PHPUnit and Cypress</li><li>Reviewed pull requests in a team spread across the US, Canada, India, Russia and Colombia</li></ul>
+          <ul class="tags"><li>Node.js</li><li>TypeScript</li><li>Laravel</li><li>PostgreSQL</li><li>AWS S3</li></ul></div></div>
+        <div class="row rv"><span class="when">2025 — 2026<br>contract<br>in parallel</span><div><h3>Senior Full Stack Engineer · Cambiatuseuros</h3><p><strong>Cross-border payments and currency exchange between Europe and Venezuela.</strong> A contract I took alongside my main role.</p>
+          <ul class="pts"><li>Worked on version 2.0: the Vue to React migration and the Laravel backend</li><li>Designed transactional REST APIs and payment-gateway integrations</li><li>Reworked KYC/AML onboarding with external identity-verification providers</li></ul></div></div>
+        <div class="row rv"><span class="when">2025<br>client project<br>in parallel</span><div><h3>EVOFIT</h3><p><strong>WhatsApp AI agent for a 17-gym chain in Spain</strong>, with voice notes and handoff to a person.</p></div></div>
+        <div class="row rv"><span class="when">2014 — 2017<br>Bogotá<br>full-time</span><div><h3>System Analyst · Panamericana Outsourcing</h3><p><strong>Enterprise applications integrated with SAP ERP.</strong></p>
+          <ul class="pts"><li>Took part in the migration from ColdFusion to Node.js, Express and TypeScript</li><li>Designed REST services for SAP synchronization and built an Ionic mobile app on top of them</li></ul></div></div>
+        <div class="row rv"><span class="when">2003 — 2021<br>independent</span><div><h3>Senior Software Engineer &amp; Consultant · Weddo</h3><p><strong>My own consultancy: 20+ projects for clients in Colombia, the US and Spain.</strong></p>
+          <ul class="pts"><li>Web applications, e-commerce platforms, custom CMS builds and internal tools</li><li>Owned each project from discovery to deployment and support</li></ul></div></div>
       </div>
     </section>
 
