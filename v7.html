@@ -62,27 +62,30 @@
   .pal [data-t="ember"] { background: linear-gradient(135deg, #0f1a17 50%, #ffb54a 50%); } .pal [data-t="ion"] { background: linear-gradient(135deg, #07090f 50%, #7cf5d0 50%); } .pal [data-t="paper"] { background: linear-gradient(135deg, #f3efe6 50%, #e0421a 50%); }
 
   /* hero */
-  .hero { min-height: 100svh; display: grid; align-content: center; position: relative; padding: 110px 0 70px var(--gut); }
-  #globe { position: absolute; right: -5%; top: 50%; translate: 0 -50%; width: min(58vw, 640px); aspect-ratio: 1; height: auto; opacity: .95; z-index: -1; }
-  .hero h1 { font: 400 clamp(52px, 9.4vw, 136px)/.9 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; }
+  .hero { position: relative; padding: clamp(84px, 11vh, 120px) 0 0 var(--gut); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 20px clamp(24px, 5vw, 72px); align-items: end; }
+  .hero h1 { font: 400 clamp(52px, 8.6vw, 128px)/.9 var(--serif); letter-spacing: -.045em; font-variation-settings: "opsz" 144; margin-top: 10px; }
   .hero h1 em { font-style: italic; font-weight: 300; color: var(--signal); }
-  .hero .role { margin-top: 26px; font: 500 clamp(17px, 1.7vw, 21px)/1.35 var(--sans); max-width: 26em; }
-  .hero .pitch { margin-top: 12px; color: var(--dim); max-width: 31em; }
-  .facts { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; }
-  .facts li { font: 12px var(--mono); padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(4px); }
+  .hero .role { margin-top: 22px; font: 500 clamp(17px, 1.7vw, 21px)/1.35 var(--sans); max-width: 24em; }
+  .hero .pitch { color: var(--dim); max-width: 31em; }
+  .facts { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts li { font: 12px var(--mono); padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
   .facts li.go { border-color: var(--pass); color: var(--pass); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); display: inline-block; margin-right: 8px; animation: blink 2s infinite; } @keyframes blink { 50% { opacity: .3; } }
-  .cta { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .cta { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
   .btn { display: inline-flex; gap: 10px; background: var(--signal); color: var(--on-signal); text-decoration: none; padding: 13px 20px; border-radius: 4px; font-weight: 600; transition: transform .25s var(--ease), box-shadow .25s; } .btn:hover { color: var(--on-signal); transform: translateY(-2px); box-shadow: 0 10px 30px -8px rgba(var(--signal-rgb), .7); }
   .clocks { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mute); } .clocks b { color: var(--text); font-weight: 500; }
-  .reach { position: absolute; right: 0; bottom: 64px; display: grid; gap: 2px; width: 250px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(6px); }
-  .reach .label { margin-bottom: 6px; }
-  .reach button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; text-align: left; background: none; border: 0; padding: 6px 4px; border-radius: 6px; cursor: pointer; opacity: .55; transition: opacity .3s, background .3s; }
+
+  /* world map: full width, every region on screen at once */
+  .world { position: relative; z-index: 2; margin-top: clamp(20px, 4vh, 44px); }
+  #map { display: block; width: 100%; aspect-ratio: 320 / 104; }
+  .reach { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding-left: var(--gut); margin-top: 6px; }
+  .reach .label { grid-column: 1 / -1; margin-bottom: 4px; }
+  .reach button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; align-content: start; text-align: left; background: none; border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; cursor: pointer; opacity: .6; transition: opacity .3s, background .3s, border-color .3s; }
   .reach button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mute); margin-top: 7px; grid-row: span 2; transition: all .3s; }
-  .reach button b { font: 500 14px var(--sans); } .reach button span { font: 11px var(--mono); color: var(--mute); }
-  .reach button.on, .reach button:hover { opacity: 1; background: color-mix(in srgb, var(--signal) 9%, transparent); }
+  .reach button b { font: 500 14px var(--sans); } .reach button span { font: 11px/1.45 var(--mono); color: var(--mute); }
+  .reach button.on, .reach button:hover { opacity: 1; border-color: var(--signal); background: color-mix(in srgb, var(--signal) 9%, transparent); }
   .reach button.on::before { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 10px var(--signal); }
-  .hint { position: absolute; bottom: 22px; left: var(--gut); color: var(--mute); }
+  .hint { display: block; padding-left: var(--gut); margin-top: 22px; color: var(--mute); }
 
   /* sections */
   section.blk { padding: clamp(70px, 13vh, 140px) 0 0; scroll-margin-top: 40px; }
@@ -150,11 +153,11 @@
 
   .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); } .js .rv.in { opacity: 1; transform: none; }
 
+  @media (max-width: 1000px) { .hero { grid-template-columns: 1fr; } .reach { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     :root { --gut: 34px; }
     .bar nav { display: none; } .hud { display: none; }
-    #globe { width: 96vw; right: -34%; top: 24%; opacity: .45; }
-    .reach { position: static; width: auto; margin-top: 26px; grid-template-columns: 1fr 1fr; } .reach .label { grid-column: 1 / -1; } .hint { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 84px; } .reach { grid-template-columns: 1fr 1fr; }
     .nums { grid-template-columns: 1fr 1fr; }
     .branch { margin-left: 16px; } .job { padding: 18px 16px; } .js .job { transform: none; }
     .track { grid-template-columns: repeat(5, 1fr); gap: 2px; } .stp small { display: none; } .stp b { font-size: 11px; }
@@ -179,33 +182,41 @@
 </header>
 
 <div class="wrap" id="top">
-  <header class="hero col">
-    <canvas id="globe" aria-hidden="true"></canvas>
-    <span class="label" data-node="start">Bogotá → United States · remote</span>
-    <h1>Miguel <em>Cano</em></h1>
-    <p class="role">Senior Full-Stack Engineer. I connect AI agents to real products, and make sure they hold.</p>
-    <p class="pitch">20+ years shipping web software, remotely, for teams in the US, Europe, Central America and Australia. Scoped tools, output checked by code, evals that gate every change.</p>
-    <ul class="facts">
-      <li class="go"><span class="dot"></span>Available now · full-time</li>
-      <li>Colombia · GMT-5 · full US-hours overlap</li>
-      <li>Independent contractor</li>
-      <li>Daily work in English</li>
-    </ul>
-    <div class="cta">
-      <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
-      <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
+  <header class="hero">
+    <div>
+      <span class="label">Bogotá → United States · remote</span>
+      <h1>Miguel <em>Cano</em></h1>
+      <p class="role">Senior Full-Stack Engineer. I connect AI agents to real products, and make sure they hold.</p>
     </div>
-    <div class="reach" id="reach">
-      <span class="label">Teams and clients</span>
-      <button type="button" data-i="0"><b>United States</b><span>Cultivate · Symphonic</span></button>
-      <button type="button" data-i="1"><b>Spain</b><span>EVOFIT · Cambiatuseuros</span></button>
-      <button type="button" data-i="2"><b>Netherlands</b><span>freelance clients · Weddo years</span></button>
-      <button type="button" data-i="3"><b>Central America</b><span>freelance clients · Weddo years</span></button>
-      <button type="button" data-i="4"><b>Australia</b><span>freelance clients · Weddo years</span></button>
-      <button type="button" data-i="5"><b>Southeast Asia</b><span>worked remotely from here</span></button>
+    <div>
+      <p class="pitch">20+ years shipping web software, remotely, for teams in the US, Europe, Central America and Australia. Scoped tools, output checked by code, evals that gate every change.</p>
+      <ul class="facts">
+        <li class="go"><span class="dot"></span>Available now · full-time</li>
+        <li>Colombia · GMT-5 · full US-hours overlap</li>
+        <li>Independent contractor</li>
+        <li>Daily work in English</li>
+      </ul>
+      <div class="cta">
+        <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
+        <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
+      </div>
     </div>
-    <span class="hint mono">scroll · follow the signal ↓</span>
   </header>
+</div>
+
+<div class="world"><canvas id="map" role="img" aria-label="World map with routes from Bogotá to the United States, Spain, the Netherlands, Central America, Australia and Southeast Asia"></canvas></div>
+
+<div class="wrap">
+  <div class="reach" id="reach">
+    <span class="label" data-node="start">Teams and clients</span>
+    <button type="button" data-i="0"><b>United States</b><span>Cultivate · Symphonic</span></button>
+    <button type="button" data-i="1"><b>Spain</b><span>EVOFIT · Cambiatuseuros</span></button>
+    <button type="button" data-i="2"><b>Netherlands</b><span>freelance clients</span></button>
+    <button type="button" data-i="3"><b>Central America</b><span>freelance clients</span></button>
+    <button type="button" data-i="4"><b>Australia</b><span>freelance clients</span></button>
+    <button type="button" data-i="5"><b>Southeast Asia</b><span>worked remotely from here</span></button>
+  </div>
+  <span class="hint mono">scroll · follow the signal ↓</span>
 
   <main class="col">
     <section class="blk" id="experience">
@@ -325,7 +336,7 @@
         <a class="job proj" data-node="side" href="case-qerty.html"><span class="big">43</span><div><h3>Qerty<i>→</i></h3><p>Real-estate listings answered by an AI agent. 43 eval cases run before every push; a code verifier blocks invented prices, phones and links.</p><ul class="tags"><li>verified output</li><li>130+ RLS policies</li><li>Lighthouse 92–99</li><li>Next.js · Supabase</li></ul></div></a>
         <a class="job proj" data-node="side" href="case-kalma.html"><span class="big">45/45</span><div><h3>Kalma<i>→</i></h3><p>Personal-finance assistant. About 55 tools that only propose; the user confirms and can undo. $0.0013 per conversation, 3.2 s median.</p><ul class="tags"><li>regression check in CI</li><li>AES-256-GCM memory</li><li>Next.js · Supabase · Whisper</li></ul></div></a>
       </div>
-      <p style="margin-top:20px;font-size:15px">Also built to practice: <strong>Egoscope</strong>, a YouTube analytics backend in Python (FastAPI, pgvector, Celery; not launched); <strong>JobsAI</strong>, a pipeline that scores 1,000+ job postings per run; <strong>Cuenta</strong>, bill splitting from a photo.</p>
+      <p style="margin-top:20px;font-size:15px">Also built to practice: <strong>Guitta</strong>, guitar practice for families with an AI teacher; <strong>One More</strong>, an AI coach for youth basketball training; <strong>Cuenta</strong>, bill splitting from a photo with Claude vision; <strong>JobsAI</strong>, a pipeline that scores 1,000+ job postings per run; <strong>Egoscope</strong>, a YouTube analytics backend in Python (FastAPI, pgvector, Celery; not launched); plus <strong>Vow</strong> and <strong>BrewTap</strong>.</p>
     </section>
 
     <section class="blk" id="stack">
@@ -365,28 +376,27 @@
   const tick = () => { $("#c-bog").textContent = fmt("America/Bogota"); $("#c-ny").textContent = fmt("America/New_York"); $("#c-sf").textContent = fmt("America/Los_Angeles"); };
   tick(); setInterval(tick, 20000);
 
-  // ---- globe: turns to each place I've worked with, one route at a time ----
+  // ---- world map: flat, full width, routes from Bogotá to every place I've worked with ----
+  const LON0 = -150, LON1 = 170, LAT0 = -42, LAT1 = 62, HOME = [4.71, -74.07];
   const places = [
     { pts: [[40.01, -105.27, "Boulder"], [27.95, -82.46, "Tampa"]] },
     { pts: [[40.42, -3.7, "Madrid"]] },
     { pts: [[52.37, 4.9, "Amsterdam"]] },
-    { pts: [[9.93, -84.08, "Central America"]] },
+    { pts: [[14.6, -90.5, "Central America"]] },
     { pts: [[-33.87, 151.21, "Sydney"]] },
     { pts: [[13.75, 100.5, "Southeast Asia"]], from: true },
   ];
+  const nx = lo => (lo - LON0) / (LON1 - LON0), ny = la => (LAT1 - la) / (LAT1 - LAT0);
   let focus = 0, locked = false;
   (function () {
-    const cv = $("#globe"), ctx = cv.getContext("2d"), D = Math.PI / 180, btns = $$("#reach button");
-    const vec = (la, lo) => { const a = la * D, o = lo * D; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; };
-    const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), sn = Math.sin(d) || 1, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; };
-    const home = vec(4.71, -74.07);
-    places.forEach(p => { p.v = p.pts.map(([la, lo]) => vec(la, lo)); const m = slerp(home, p.v[0], 0.58); p.lat = Math.asin(m[1]) / D * 0.8; p.lon = Math.atan2(m[0], m[2]) / D; });
-    let W = 0, H = 0, land = [], visible = false, raf = 0, lon = places[0].lon, lat = places[0].lat, since = 0;
-    function proj(v, R, cx, cy) { const lo = lon * D, la = lat * D, x1 = v[0] * Math.cos(lo) - v[2] * Math.sin(lo), z1 = v[0] * Math.sin(lo) + v[2] * Math.cos(lo); return [cx + x1 * R, cy - (v[1] * Math.cos(la) - z1 * Math.sin(la)) * R, v[1] * Math.sin(la) + z1 * Math.cos(la)]; }
+    const cv = $("#map"), ctx = cv.getContext("2d"), btns = $$("#reach button");
+    let W = 0, H = 0, land = [], visible = false, raf = 0, since = 0, mx = -999, my = -999;
     function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    function setFocus(i) { focus = i; since = performance.now(); btns.forEach((b, k) => b.classList.toggle("on", k === i)); if (reduce) { lon = places[i].lon; lat = places[i].lat; draw(since); } }
-    btns.forEach((b, i) => { b.addEventListener("pointerenter", () => { locked = true; setFocus(i); }); b.addEventListener("focus", () => { locked = true; setFocus(i); }); b.addEventListener("click", () => { locked = true; setFocus(i); }); });
+    function setFocus(i) { focus = i; since = performance.now(); btns.forEach((b, k) => b.classList.toggle("on", k === i)); if (reduce) draw(since); }
+    btns.forEach((b, i) => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { locked = true; setFocus(i); })));
     $("#reach").addEventListener("pointerleave", () => { locked = false; since = performance.now(); });
+    cv.addEventListener("pointermove", e => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; });
+    cv.addEventListener("pointerleave", () => { mx = my = -999; });
 
     fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json").then(r => r.json()).then(topo => {
       const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
@@ -395,39 +405,33 @@
       const polys = []; topo.objects.land.geometries.forEach(g => (g.type === "Polygon" ? [g.arcs] : g.arcs).forEach(p => polys.push(ring(p[0]))));
       const boxes = polys.map(r => { let a = 180, b = -180, c = 90, d = -90; r.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return [a, b, c, d]; });
       const inside = (x, y) => polys.some((r, k) => { const B = boxes[k]; if (x < B[0] || x > B[1] || y < B[2] || y > B[3]) return false; let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit; } return hit; });
-      for (let la = -84; la <= 84; la += 2.2) { const step = 2.2 / Math.max(0.2, Math.cos(la * D)); for (let lo = -180; lo < 180; lo += step) if (inside(lo, la)) land.push(vec(la, lo)); }
+      const step = 1.75;
+      for (let la = LAT0; la <= LAT1; la += step) for (let lo = LON0; lo <= LON1; lo += step) if (inside(lo, la)) land.push([nx(lo), ny(la)]);
       if (reduce) draw(0);
     }).catch(() => {});
 
-    function route(a, b, R, cx, cy, upTo) {
-      ctx.beginPath(); let pen = false;
-      for (let k = 0; k <= 48; k++) { const t = k / 48; if (t > upTo) break; const p = slerp(a, b, t), lift = 1 + Math.sin(t * Math.PI) * 0.16, [x, y, z] = proj(p.map(n => n * lift), R, cx, cy); if (z < -0.12) { pen = false; continue; } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
-      ctx.stroke();
-    }
+    // a route is a curve lifted above the straight line between the two points
+    function curve(a, b) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - d * 0.28]; }
+    const at = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
     function draw(t) {
-      const ink = css("--ink-rgb"), sig = css("--signal-rgb"), R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2;
-      if (!reduce) {
-        if (!locked && t - since > 3400) setFocus((focus + 1) % places.length);
-        const T = places[focus]; let dl = T.lon - lon; dl = ((dl + 540) % 360) - 180; lon += dl * 0.045; lat += (T.lat - lat) * 0.045;
-      }
+      const ink = css("--ink-rgb"), sig = css("--signal-rgb");
+      if (!reduce && !locked && t - since > 3200) setFocus((focus + 1) % places.length);
       ctx.clearRect(0, 0, W, H);
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.08); halo.addColorStop(0, `rgba(${sig},.07)`); halo.addColorStop(1, `rgba(${sig},0)`); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
-      ctx.strokeStyle = `rgba(${ink},.2)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-      const ds = Math.max(1.2, R / 150);
-      for (const v of land) { const [x, y, z] = proj(v, R, cx, cy); if (z > 0) { ctx.fillStyle = `rgba(${ink},${0.1 + z * 0.45})`; ctx.fillRect(x, y, ds, ds); } }
-      const grow = reduce ? 1 : Math.min(1, (t - since) / 900);
-      places.forEach((p, i) => p.v.forEach((b, k) => {
-        const act = i === focus;
-        ctx.setLineDash(p.from ? [3, 5] : []); ctx.lineWidth = act ? 1.8 : 1; ctx.strokeStyle = `rgba(${sig},${act ? .95 : .22})`;
-        route(home, b, R, cx, cy, act ? grow : 1); ctx.setLineDash([]);
-        const [x, y, z] = proj(b, R, cx, cy); if (z <= 0) return;
-        ctx.beginPath(); ctx.arc(x, y, act ? 4 : 2.4, 0, 7);
-        if (p.from) { ctx.strokeStyle = `rgba(${sig},${act ? 1 : .5})`; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = act ? `rgb(${sig})` : `rgba(${ink},.7)`; ctx.fill(); }
-        if (act) { ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = `rgb(${ink})`; ctx.fillText(p.pts[k][2], x + 9, y - 7);
-          if (!reduce) { const tt = ((t - since) / 1500) % 1, q = slerp(home, b, tt), lift = 1 + Math.sin(tt * Math.PI) * 0.16, [px, py, pz] = proj(q.map(n => n * lift), R, cx, cy); if (pz > -0.1) { ctx.fillStyle = `rgb(${sig})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.shadowBlur = 0; } } }
+      const ds = Math.max(1.3, W / 620);
+      for (const [x, y] of land) { const px = x * W, py = y * H, near = Math.hypot(px - mx, py - my) < 70; ctx.fillStyle = near ? `rgba(${sig},.95)` : `rgba(${ink},.3)`; ctx.fillRect(px, py, near ? ds * 1.5 : ds, near ? ds * 1.5 : ds); }
+      const h = [nx(HOME[1]) * W, ny(HOME[0]) * H], grow = reduce ? 1 : Math.min(1, (t - since) / 900), small = W < 600;
+      places.forEach((p, i) => p.pts.forEach(([la, lo, name], k) => {
+        const act = i === focus, b = [nx(lo) * W, ny(la) * H], c = curve(h, b);
+        ctx.setLineDash(p.from ? [3, 5] : []); ctx.lineWidth = act ? 2 : 1; ctx.strokeStyle = `rgba(${sig},${act ? 1 : .32})`;
+        ctx.beginPath(); ctx.moveTo(h[0], h[1]); const end = act ? grow : 1; for (let s = 1; s <= 40; s++) { const q = at(h, c, b, s / 40 * end); ctx.lineTo(q[0], q[1]); } ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(b[0], b[1], act ? 4.5 : 2.6, 0, 7);
+        if (p.from) { ctx.strokeStyle = `rgba(${sig},${act ? 1 : .6})`; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = act ? `rgb(${sig})` : `rgba(${ink},.8)`; ctx.fill(); }
+        if (!reduce) { const tt = ((t / (act ? 1500 : 3800)) + i * 0.17 + k * 0.4) % 1, q = at(h, c, b, tt); ctx.fillStyle = `rgba(${sig},${act ? 1 : .55})`; ctx.shadowColor = `rgb(${sig})`; ctx.shadowBlur = act ? 12 : 0; ctx.beginPath(); ctx.arc(q[0], q[1], act ? 3 : 1.6, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+        if (act && !small) { ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = `rgb(${ink})`; const tw = ctx.measureText(name).width; ctx.fillText(name, b[0] + 10 + tw > W ? b[0] - tw - 10 : b[0] + 10, b[1] - 8); }
       }));
-      const [hx, hy, hz] = proj(home, R, cx, cy);
-      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, 4 + pu * 14, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill(); ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillText("Bogotá · GMT-5", hx + 10, hy + 16); }
+      const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(h[0], h[1], 4 + pu * 16, 0, 7); ctx.stroke();
+      ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(h[0], h[1], 4.5, 0, 7); ctx.fill();
+      if (!small) { ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillText("Bogotá · GMT-5", h[0] + 12, h[1] + 18); }
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     }
     resize(); setFocus(0); addEventListener("resize", () => { resize(); if (reduce) draw(0); });
@@ -446,7 +450,7 @@
 
   // ---- the wire: one trunk down the page, branches for parallel work ----
   const svg = $("#wire"), gBase = svg.querySelector(".base"), gLit = svg.querySelector(".lit"), gNodes = svg.querySelector(".nodes"), clipR = $("#clipR"), pulse = $("#pulse");
-  let nodes = [], trunkX = 0, yStart = 0, yEnd = 0, branches = [];
+  let nodes = [], trunkX = 0, yStart = 0, yEnd = 0, branches = [], lead = [];
   const offTop = el => el.getBoundingClientRect().top + scrollY, offLeft = el => el.getBoundingClientRect().left + scrollX;
   function path(d, cls) { [gBase, gLit].forEach(g => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); if (cls) p.setAttribute("class", cls); g.appendChild(p); }); }
   function build() {
@@ -455,11 +459,13 @@
     gBase.innerHTML = gLit.innerHTML = gNodes.innerHTML = "";
     const gut = parseFloat(css("--gut")), col = $("main.col"), bx = gut > 50 ? 34 : 16;
     trunkX = offLeft(col) + gut * 0.36;
-    const cv = $("#globe").getBoundingClientRect(), gx = cv.left + scrollX + cv.width * 0.5, gy = cv.top + scrollY + cv.height * 0.96;
-    const hero = $(".hero"), hb = offTop(hero) + hero.offsetHeight;
-    const endEl = $('[data-node="end"]'); yEnd = offTop(endEl) + 8; yStart = hb - 10;
-    // arc leaves the globe at Bogotá and becomes the trunk
-    path(`M ${gx} ${gy} C ${gx} ${hb + 10}, ${trunkX} ${gy - 40}, ${trunkX} ${hb - 10} L ${trunkX} ${yEnd}`);
+    const cv = $("#map").getBoundingClientRect(), gx = cv.left + scrollX + nx(HOME[1]) * cv.width, gy = cv.top + scrollY + ny(HOME[0]) * cv.height;
+    const reach = $("#reach"), hb = offTop(reach) + reach.offsetHeight + 40;
+    const endEl = $('[data-node="end"]'); yEnd = offTop(endEl) + 8; yStart = gy;
+    // the wire leaves the map at Bogotá and becomes the trunk
+    const c1 = gy + (hb - gy) * 0.6, c2 = gy + (hb - gy) * 0.4;
+    path(`M ${gx} ${gy} C ${gx} ${c1}, ${trunkX} ${c2}, ${trunkX} ${hb} L ${trunkX} ${yEnd}`);
+    lead = Array.from({ length: 61 }, (_, i) => { const t = i / 60, u = 1 - t; return [u * u * u * gx + 3 * u * u * t * gx + 3 * u * t * t * trunkX + t * t * t * trunkX, u * u * u * gy + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * hb]; });
     path(`M ${trunkX} ${yEnd} L ${offLeft(endEl) - 14} ${yEnd}`);
     branches = $$("[data-branch]").map(b => {
       const y0 = offTop(b) - 26, y1 = offTop(b) + b.offsetHeight + 6, x = trunkX + bx, r = 22;
@@ -482,7 +488,8 @@
     // the pulse sits a bit below the middle of the screen and reaches the last node at the end of the page
     const py = reduce ? yEnd : Math.min(yEnd, Math.max(yStart, scrollY + innerHeight * (0.42 + 0.5 * prog)));
     clipR.setAttribute("height", py + 2);
-    pulse.setAttribute("cx", trunkX); pulse.setAttribute("cy", py); pulse.style.display = reduce ? "none" : "";
+    let px = trunkX; for (let i = 1; i < lead.length; i++) if (py <= lead[i][1]) { const a = lead[i - 1], b = lead[i], k = (py - a[1]) / ((b[1] - a[1]) || 1); px = a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, k)); break; }
+    pulse.setAttribute("cx", px); pulse.setAttribute("cy", py); pulse.style.display = reduce ? "none" : "";
     let cur = "start";
     nodes.forEach(n => { const on = n.y <= py + 1; n.c.classList.toggle("on", on); n.el.classList.toggle("on", on); if (on && n.c.style.display !== "none") cur = n.name; });
     $("#hud-p").textContent = Math.round(prog * 100) + "%"; $("#hud-n").textContent = "node · " + cur.toLowerCase();
