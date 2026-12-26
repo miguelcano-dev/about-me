@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1a17'/%3E%3Cpath d='M9 17l5 5 9-12' fill='none' stroke='%23ffb54a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Kalma · case study · Miguel Cano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +53,7 @@
   <section><span class="label">Problem</span><div><p>Kalma is a personal-finance assistant, installable as a PWA, that I build on my own time.</p><p>It works on someone's money records and remembers things about them. A wrong write is expensive to notice, and the memory is sensitive by nature.</p></div></section>
   <section><span class="label">Decisions<br>and their cost</span><ol><li><div><h3>Tools that only propose</h3><p>About 55 tools, and none of them writes directly. The assistant proposes, the user confirms, and the user can undo.</p><p class="cost"><b>Trade-off</b>Every change takes a confirmation. Nothing changes behind the user's back.</p></div></li><li><div><h3>A baseline that gates every change</h3><p>45 eval cases, prompt injection included. GitHub Actions compares each change against the baseline.</p><p class="cost"><b>Trade-off</b>A change that scores lower does not merge, even when it looks better by eye.</p></div></li><li><div><h3>Measure cost and speed per conversation</h3><p>$0.0013 per conversation, 3.2 s median. Both are tracked next to accuracy.</p><p class="cost"><b>Trade-off</b>Model choice becomes a measured decision instead of a preference.</p></div></li><li><div><h3>Encrypt what it remembers</h3><p>Long-term memory is encrypted with AES-256-GCM.</p><p class="cost"><b>Trade-off</b>Memory cannot be queried in the clear, which limits what can be done with it server-side.</p></div></li><li><div><h3>Meet the user where the data is</h3><p>Voice input, plus reading of PDFs and receipts.</p><p class="cost"><b>Trade-off</b>More input paths to test. Less typing for the user.</p></div></li></ol></section>
   <section><span class="label">Results</span><div class="nums"><div><b>45/45</b><span>eval cases passing</span></div><div><b>$0.0013</b><span>per conversation</span></div><div><b>3.2 s</b><span>median reply time</span></div><div><b>~55</b><span>propose-and-confirm tools</span></div></div></section>
-  <section><span class="label">Stack</span><p class="mono" style="color:var(--ink)">TypeScript · Next.js · Supabase · Claude API · Whisper </p></section>
+  <section><span class="label">Stack</span><p class="mono" style="color:var(--ink)">TypeScript · Next.js · Supabase · Claude API · Whisper <a href="https://kalma-pi.vercel.app" target="_blank" rel="noopener">open the app ↗</a></p></section>
   <footer><a href="case-widdo.html"><small>Next case</small>Widdo →</a><a href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener"><small>Contact</small>Message me on LinkedIn →</a></footer>
 </div>
 </body>

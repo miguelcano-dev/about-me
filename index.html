@@ -15,7 +15,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1a17'/%3E%3Cpath d='M9 17l5 5 9-12' fill='none' stroke='%23ffb54a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -168,6 +170,11 @@
   .case li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--line); position: relative; } .case li::before { content: "→"; position: absolute; left: 0; color: var(--signal); font-family: var(--mono); font-size: 12px; top: 14px; }
   .case .stack { color: var(--mute); max-width: none; } .case .stack a { color: var(--text); margin-left: 8px; white-space: nowrap; } .case .stack a.more { margin-left: 0; color: var(--signal); white-space: normal; }
 
+  .visit { justify-self: start; align-self: flex-start; font: 500 12.5px var(--mono); text-decoration: none; color: var(--signal); border: 1px solid currentColor; border-radius: 99px; padding: 7px 14px; transition: background .25s, color .25s; } .visit:hover { background: var(--signal); color: var(--on-signal); }
+  .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .more-grid > * { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); text-decoration: none; transition: border-color .25s, transform .3s var(--ease); } .more-grid a:hover { border-color: var(--signal); transform: translateY(-3px); color: inherit; }
+  .more-grid b { font: 400 22px/1.2 var(--serif); } .more-grid i { font: normal 13px var(--mono); color: var(--signal); } .more-grid span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--dim); }
+  @media (max-width: 900px) { .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 560px) { .more-grid { grid-template-columns: minmax(0, 1fr); } }
   dl { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); max-width: 46em; } dt, dd { padding: 13px 0; border-bottom: 1px solid var(--line); } dt { font: 12px var(--mono); color: var(--mute); padding-top: 16px; } dd { margin: 0; font-size: 15.5px; }
 
   /* end node */
@@ -372,6 +379,7 @@
         <div class="left">
           <div class="label">01 · Side project · live</div>
           <h3>Widdo<small>Sports-club management with an AI assistant, used by 9 clubs</small></h3>
+          <a class="visit" href="https://widdo.co/en" target="_blank" rel="noopener">Visit widdo.co ↗</a>
           <p class="big">86%<span>lower AI cost after prompt caching, with per-club spend caps on top</span></p>
         </div>
         <div class="right">
@@ -382,7 +390,7 @@
             <li>Tournament results p95 from 4,558 ms to 342 ms, 13× faster</li>
             <li>Stripe subscriptions in 7 markets, iOS app on the App Store, 9,600+ backend tests</li>
           </ul>
-          <p class="stack mono"><span class="tag">17 eval suites</span><br>Laravel · MySQL · Redis · React · Flutter · Claude API <a href="https://widdo.co" target="_blank" rel="noopener">widdo.co ↗</a><br><a class="more" href="case-widdo.html">Read the case: problem, decisions, results →</a></p>
+          <p class="stack mono"><span class="tag">17 eval suites</span><br>Laravel · MySQL · Redis · React · Flutter · Claude API<br><a class="more" href="case-widdo.html">Read the case: problem, decisions, results →</a></p>
         </div>
       </article>
 
@@ -390,6 +398,7 @@
         <div class="left">
           <div class="label">02 · Side project · live</div>
           <h3>Qerty<small>Real-estate listings answered by an AI agent</small></h3>
+          <a class="visit" href="https://qerty.lat" target="_blank" rel="noopener">Visit qerty.lat ↗</a>
           <p class="big">43<span>eval cases with an LLM judge run before every push; a code verifier blocks invented prices, phones and links</span></p>
         </div>
         <div class="right">
@@ -399,7 +408,7 @@
             <li>130+ row-level-security policies, 1,800+ tests</li>
             <li>LCP from 9.6 s to under 2.1 s; Lighthouse 92–99 on mobile</li>
           </ul>
-          <p class="stack mono"><span class="tag">verified output</span><br>TypeScript · Next.js 15 · Supabase · Vercel · Claude API <a href="https://qerty.lat" target="_blank" rel="noopener">qerty.lat ↗</a><br><a class="more" href="case-qerty.html">Read the case: problem, decisions, results →</a></p>
+          <p class="stack mono"><span class="tag">verified output</span><br>TypeScript · Next.js 15 · Supabase · Vercel · Claude API<br><a class="more" href="case-qerty.html">Read the case: problem, decisions, results →</a></p>
         </div>
       </article>
 
@@ -407,6 +416,7 @@
         <div class="left">
           <div class="label">03 · Side project · live</div>
           <h3>Kalma<small>Personal-finance assistant, installable as a PWA</small></h3>
+          <a class="visit" href="https://kalma-pi.vercel.app" target="_blank" rel="noopener">Open Kalma ↗</a>
           <p class="big">45/45<span>eval cases passing, prompt injection included, at $0.0013 per conversation and 3.2 s median</span></p>
         </div>
         <div class="right">
@@ -438,7 +448,15 @@
       </article>
 
     </div>
-      <p style="font-size:15px;max-width:62em">Also built to practice: <strong>Guitta</strong>, guitar practice for families with an AI teacher; <strong>One More</strong>, a basketball training coach on a Claude tool runner; <strong>Cuenta</strong>, bill splitting from a photo with a two-pass Claude vision read (8 s down to 3.7 s, about $0.001 per receipt); <strong>JobsAI</strong>, a pipeline that scores 1,000+ job postings per run with an LLM and keeps a spend ledger; plus <strong>Vow</strong> and <strong>BrewTap</strong>.</p>
+      <p class="label">Also built to practice · apps in Spanish</p>
+      <div class="more-grid">
+        <a href="https://dividircuenta.vercel.app" target="_blank" rel="noopener"><b>Cuenta <i>↗</i></b><span>Splits a restaurant bill from a photo. Two-pass Claude vision read: 8 s down to 3.7 s, about $0.001 per receipt.</span></a>
+        <a href="https://one-more-tau.vercel.app" target="_blank" rel="noopener"><b>One More <i>↗</i></b><span>Basketball training plan with a coach on a Claude tool runner that answers with sources.</span></a>
+        <a href="https://vowlat.vercel.app" target="_blank" rel="noopener"><b>Vow <i>↗</i></b><span>Daily practice app: write who you choose to be, read it each morning, mark what you did.</span></a>
+        <a href="https://brewtap.vercel.app" target="_blank" rel="noopener"><b>BrewTap <i>↗</i></b><span>Coffee ratio calculator and pour timer. Installs as an app and works offline.</span></a>
+        <div><b>Guitta</b><span>Guitar practice for families with an AI teacher.</span></div>
+        <div><b>JobsAI</b><span>Scores 1,000+ job postings per run with an LLM and keeps a spend ledger. Runs locally.</span></div>
+      </div>
     </section>
 
     <section class="blk" id="stack">
