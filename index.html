@@ -11,7 +11,7 @@
 <meta property="og:description" content="Senior full-stack engineer, 20+ years shipping web software with teams in the US, Europe and beyond. I connect AI agents to real products and make sure they hold. Remote from Colombia, GMT-5.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://miguelcano-dev.github.io/about-me/">
-<meta property="og:image" content="https://miguelcano-dev.github.io/about-me/og.png?v=2">
+<meta property="og:image" content="https://miguelcano-dev.github.io/about-me/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -221,7 +221,7 @@
 <div class="wrap wide" id="top">
   <header class="hero">
     <div class="intro">
-      <span class="label">Bogotá → United States · remote</span>
+      <span class="label">Colombia → United States · remote</span>
       <h1>Miguel <em>Cano</em></h1>
       <p class="role">Senior Full-Stack Engineer. I connect AI agents to real products, and make sure they hold.</p>
       <p class="pitch">20+ years shipping web software, remotely, for teams in the US, Europe, Central America and Australia. Scoped tools, output checked by code, evals that gate every change.</p>
@@ -233,10 +233,10 @@
       </ul>
       <div class="cta">
         <a class="btn" href="https://www.linkedin.com/in/miguelcano-dev/" target="_blank" rel="noopener">Message me on LinkedIn →</a>
-        <span class="clocks mono"><span>Bogotá <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
+        <span class="clocks mono"><span>Colombia <b id="c-bog">--:--</b></span><span>New York <b id="c-ny">--:--</b></span><span>San Francisco <b id="c-sf">--:--</b></span></span>
       </div>
     </div>
-    <div class="gslot" id="gslot"><canvas id="globe" role="img" aria-label="Globe with routes from Bogotá to the United States, Spain, the Netherlands, Central America, Australia and Southeast Asia"></canvas></div>
+    <div class="gslot" id="gslot"><canvas id="globe" role="img" aria-label="Globe with routes from Colombia to the United States, Spain, the Netherlands, Central America, Australia and Southeast Asia"></canvas></div>
   </header>
 </div>
 
@@ -588,7 +588,7 @@
       });
       if (started) { places.forEach((p, i) => one(p, !docked && i === focus)); if (docked) one(docked, true); }
       const [hx, hy, hz] = proj(home, R, cx, cy);
-      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(hx, hy, (4 + pu * 14) * u, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4 * u, 0, 7); ctx.fill(); ctx.font = font; const tag = docked ? "Bogotá" : "Bogotá · GMT-5", tw = ctx.measureText(tag).width; ctx.fillText(tag, Math.min(hx + 10 * u, W - tw - 2), hy + 16 * u); }
+      if (hz > 0) { const pu = reduce ? 0 : (t / 1400) % 1; ctx.strokeStyle = `rgba(${sig},${1 - pu})`; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(hx, hy, (4 + pu * 14) * u, 0, 7); ctx.stroke(); ctx.fillStyle = `rgb(${sig})`; ctx.beginPath(); ctx.arc(hx, hy, 4 * u, 0, 7); ctx.fill(); ctx.font = font; const tag = docked ? "Colombia" : "Colombia · GMT-5", tw = ctx.measureText(tag).width; ctx.fillText(tag, Math.min(hx + 10 * u, W - tw - 2), hy + 16 * u); }
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     }
     resize(); setFocus(0); place(); addEventListener("resize", () => { cv.style.cssText = ""; resize(); place(); if (reduce) draw(0); });
